@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriGrid: DQN Ablation &amp; Statistical Evaluation Report</title>
+<style>
+  :root {
+    --ink: #1a202c;
+    --muted: #4a5568;
+    --border: #cbd5e0;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --accent: #1b5e20;
+    --accent-light: #e8f5e9;
+    --blue: #2b6cb0;
+    --orange: #dd6b20;
+    --red: #c53030;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    margin: 0;
+    padding: 32px 20px;
+    line-height: 1.55;
+  }
+  .page {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: var(--card);
+    padding: 44px 52px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  }
+  header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 18px;
+    margin-bottom: 26px;
+  }
+  .kicker {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 27px;
+    margin: 6px 0 10px 0;
+    color: #0f291e;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  h2 {
+    font-size: 19px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+    margin-top: 32px;
+  }
+  h3 {
+    font-size: 15px;
+    color: #2d3748;
+    margin-top: 20px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 18px 0 24px 0;
+  }
+  .kpi {
+    background: #f0f9f4;
+    border: 1px solid #c6e6d5;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .kpi.warn {
+    background: #fffaf0;
+    border-color: #fbd38d;
+    border-left-color: var(--orange);
+  }
+  .kpi .val {
+    font-size: 21px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .kpi .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .callout {
+    background: #ebf8ff;
+    border-left: 4px solid var(--blue);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .callout.green {
+    background: var(--accent-light);
+    border-left-color: var(--accent);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 22px 0;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid #e2e8f0;
+    padding: 7px 9px;
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    background: #edf2f7;
+    font-weight: 700;
+    color: #2d3748;
+  }
+  tr.hl { background: #f0fff4; font-weight: 600; }
+  .badge-pass { color: #22543d; background: #c6f6d5; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+  .badge-fail { color: #742a2a; background: #fed7d7; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+  .fig-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 18px 0;
+    background: #ffffff;
+  }
+  .fig-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 8px;
+  }
+  .fig-cap {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  code {
+    background: #edf2f7;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12.5px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; padding: 20px; max-width: 100%; }
+    .fig-box { break-inside: avoid; }
+    table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="kicker">AgriGrid RL Term Project &bull; Technical Report</div>
+    <h1>Deep Q-Network Ablation &amp; Statistical Evaluation on FarmEnv v3</h1>
+    <div class="meta">
+      <strong>Scope:</strong> DQN, Double DQN, Dueling DQN, PER &amp; Combined (5 seeds &times; 5,000 episodes = 90M steps) &nbsp;|&nbsp;
+      <strong>Split:</strong> Validation (3 held-out pivots &times; 6 scenarios &times; 10 weather seeds = 180 eps/checkpoint; 5,220 total eval episodes) &nbsp;|&nbsp;
+      <strong>Date:</strong> December 6, 2026
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="val">58%&ndash;83%</div>
+      <div class="lbl">Operating Cost Reduction vs Smart &amp; Threshold</div>
+    </div>
+    <div class="kpi">
+      <div class="val">72%&ndash;77%</div>
+      <div class="lbl">Solar PV Share (vs 54% Smart, 58% Threshold)</div>
+    </div>
+    <div class="kpi">
+      <div class="val">52.2%&ndash;55.0%</div>
+      <div class="lbl">Water Saved vs Fixed Schedule (WDS 94%&ndash;97%)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="val">83%&ndash;89%</div>
+      <div class="lbl">Share of DQN Total Penalty Caused by N-Stress Alone</div>
+    </div>
+  </div>
+
+  <h2>1. Executive Summary</h2>
+  <p>
+    We implemented, profiled, tuned, and evaluated five Deep Q-Network (DQN) variants on <strong>AgriGrid (<code>FarmEnv v3</code>)</strong>,
+    a 30-day hourly simulation of solar-powered irrigation and fertigation for a 67.3-feddan (28.27 ha) centre pivot in Wadi El Natrun, Egypt.
+    Across 25 full training runs (5 variants &times; 5 random seeds) evaluated on 180 paired validation episodes per checkpoint:
+  </p>
+  <ul>
+    <li><strong>Best Point Estimate &amp; Criterion 3 Statistical Caveat:</strong> <code>dqn_dueling</code> achieves the highest point-estimate validation reward (<strong>&minus;24,300.1 &plusmn; 1,740.0</strong>; best single seed <code>s3 = &minus;21,552.3</code>), but differs from vanilla <code>dqn_dqn</code> (<strong>&minus;24,455.4 &plusmn; 833.8</strong>) by only <code>+155.3</code> points—less than cross-seed noise, with a paired 95% bootstrap CI of <code>[&minus;319.8, +635.0]</code>. Per Criterion 3, <code>dqn_dueling</code>, <code>dqn_dqn</code>, and <code>dqn_double</code> are <strong>statistically indistinguishable</strong>. Meanwhile, <code>dqn_all</code> achieves the tightest cross-seed stability (<strong>SD = 514.4</strong>), and <code>dqn_per</code> achieves the lowest operating cost (<strong>1,843.4 EGP</strong>) and highest solar utilization (<strong>77%</strong>).</li>
+    <li><strong>Energy &amp; Hydraulics Mastery:</strong> Every DQN variant beats <code>smart</code> (7,343 EGP) and <code>threshold</code> (10,839 EGP) on electricity + fertilizer cost, cuts grid electricity draw by <strong>60%&ndash;70%</strong>, and keeps water stress near zero (<code>0.03&ndash;0.08</code>).</li>
+    <li><strong>Criterion 1 &amp; Root Cause of Reward Gap:</strong> All five DQN variants outperform <code>fixed</code> (&minus;129,257) by more than <strong>+103,182</strong> paired reward (95% bootstrap CI strictly positive) and <code>dqn_double</code> beats <code>threshold</code> in the satellite-outage scenario (<code>satout</code>: &minus;24,197.5 vs &minus;24,356.0). However, DQN trails <code>threshold</code> and <code>smart</code> in aggregate reward due to elevated nitrogen stress (<code>nstress = 2.70&ndash;3.05</code> vs <code>0.89&ndash;0.98</code>), caused by the 5-day (120-hour) satellite chlorophyll observation lag under a memoryless MLP policy.</li>
+  </ul>
+
+  <h2>2. Environment, GeoJSON Data &amp; Modeling Assumptions</h2>
+  <div class="two-col">
+    <div>
+      <h3>2.1 FarmEnv v3 MDP Specification</h3>
+      <ul>
+        <li><strong>Time Horizon:</strong> 30 days &times; 24 hours = <code>720</code> steps/episode.</li>
+        <li><strong>Observation (<code>20-D</code>):</strong> <code>sin/cos(hour)</code>, <code>tank/1500</code>, <code>4&times;theta</code> (hourly soil moisture), <code>4&times;ndvi_obs</code>, <code>4&times;ci_obs</code>, <code>sat_age/240</code>, <code>pv_frac</code>, <code>TOU_price/2.5</code>, battery <code>soc</code>, <code>(temp&minus;20)/30</code>.</li>
+        <li><strong>Actions (<code>Discrete(27)</code>):</strong> <code>pump_mode &isin; {off, 150 m&sup3;/h, 400 m&sup3;/h}</code> &times; <code>{none, irrigate 1..4, irrigate+N 1..4}</code>.</li>
+        <li><strong>Microgrid &amp; Tariffs:</strong> 120 kW PV, 200 kWh battery (92% eff.), 1,500 m&sup3; tank (15% min pressure), TOU tariff (<code>1.0 / 1.5 / 2.5 EGP/kWh</code>), <code>200 EGP</code> per N dose.</li>
+        <li><strong>Hourly Reward:</strong> <code>&minus;(cost + fcost + 600&middot;wstress + 250&middot;nstress + 150&middot;viol + 0.3&middot;waste_m3)</code>, stored scaled by <code>1/100</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>2.2 Tayseer GeoJSON Snapshot &amp; Assumptions</h3>
+      <ul>
+        <li><strong>Real Snapshot:</strong> <code>data/pivot_zones.json</code> (computed by <code>data/prep_geo.py</code> from Tayseer GeoJSON health zones, <code>1&ndash;27 Nov 2026</code>) defines 4-sector Health Code fractions (1=Bare soil to 6=Very good) for 15 Wadi El Natrun pivots.</li>
+        <li><strong>Disjoint Splits:</strong> Train (9 pivots), Validation (<code>Pivot_08</code> bare soil, <code>Pivot_10</code> sparse, <code>Pivot_19</code> highest val canopy; seeds <code>700&ndash;709</code>), Test (<code>06, 09, 21</code>, frozen until Wed 9/12).</li>
+        <li><strong>Explicit Assumptions:</strong> Wheat (<code>Kc_max = 1.15</code>), sandy desert soil (<code>TAW = 60 mm</code>), FAO-56-style water/N dynamics, and 5-day satellite cadence (days 3, 8, 13, 18, 23, 28 at 11:00; <code>p_clear = 0.75 / 0.35 / 0.0</code>) are engineering simulation assumptions, not field measurements.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>3. DQN Engineering Optimizations &amp; Hyperparameter Sweep</h2>
+  <ul>
+    <li><strong>Speedups (Verified 100% PyTorch-Equivalent):</strong> Replaced per-step PyTorch tensor dispatch inside <code>greedy()</code> with synced float32 NumPy matrix multiplies (<code>_sync_numpy_policy</code>, using <code>argmax(A)</code> for Dueling) and replaced <code>O(N)</code> <code>np.cumsum</code> in PER with a vectorized <code>O(log N)</code> binary <code>SumTree</code> (<code>set_batch</code> + stratified sampling). This reduced 100-episode <code>all</code> runtime from ~81s to <strong>59s</strong> on 1 CPU thread.</li>
+    <li><strong>Exploration Bottleneck Discovery:</strong> With starter <code>eps_end = 0.05</code> (~36 random actions/episode), DQN relied on accidental random fertigations during training and executed <strong>0 greedy fertigations</strong> at evaluation time. Lowering <code>eps_end = 0.005</code> (<code>eps_frac = 0.6</code>) with <code>lr = 3e-4</code>, <code>target_every = 500</code>, and <code>gamma = 0.99</code> solved greedy collapse and improved 1,000-episode <code>dqn_all</code> validation reward from &minus;32,266 to &minus;27,395.4.</li>
+  </ul>
+
+  <div class="fig-box">
+    <div class="fig-title">Figure 1. 5-Seed DQN Learning Curves (Mean Validation Reward via quick_val across Episodes 250&ndash;5,000)</div>
+    <svg id="svg-curves" viewBox="0 0 860 290" width="100%"></svg>
+    <div class="fig-cap">All 5 variants converge from ~&minus;488k at ep 250 to &minus;26k..&minus;28k (quick_val) by ep 3,000&ndash;5,000, with best checkpoints selected at ep 3,000&ndash;4,250.</div>
+  </div>
+
+  <h2>4. Validation Benchmark &amp; Component Ablation (5 Seeds &times; 180 Episodes)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Variant</th><th>Reward (&plusmn; SD seeds)</th><th>Cost (EGP)</th><th>Grid (kWh)</th>
+        <th>PV Share</th><th>WStress</th><th>NStress</th><th>WDS</th><th>Water (m&sup3;)</th><th>Viol</th><th>Yield</th><th>Water Save</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>smart</strong> (baseline)</td><td>&minus;13,998.1 (&plusmn;0)</td><td>7,343.3</td><td>3,209.2</td><td>0.54</td><td>0.00</td><td>0.89</td><td>1.00</td><td>33,183.5</td><td>0.00</td><td>46.97</td><td>53.68%</td></tr>
+      <tr><td><strong>threshold</strong> (baseline)</td><td>&minus;18,225.5 (&plusmn;0)</td><td>10,839.3</td><td>3,727.8</td><td>0.58</td><td>0.00</td><td>0.98</td><td>1.00</td><td>31,436.3</td><td>0.00</td><td>46.85</td><td>56.13%</td></tr>
+      <tr class="hl"><td><strong>dqn_dueling</strong></td><td>&minus;24,300.1 (&plusmn;1,740.0)</td><td>3,081.4</td><td>1,290.6</td><td>0.72</td><td>0.04</td><td>2.70</td><td>0.97</td><td>34,318.5</td><td>0.87</td><td>44.94</td><td>52.17%</td></tr>
+      <tr><td><strong>dqn_dqn</strong></td><td>&minus;24,455.4 (&plusmn;833.8)</td><td>2,259.2</td><td>1,272.5</td><td>0.73</td><td>0.03</td><td>2.89</td><td>0.97</td><td>32,888.1</td><td>0.11</td><td>44.73</td><td>54.17%</td></tr>
+      <tr><td><strong>dqn_double</strong></td><td>&minus;24,877.7 (&plusmn;1,386.9)</td><td>1,894.0</td><td>1,132.5</td><td>0.74</td><td>0.06</td><td>2.90</td><td>0.96</td><td>32,995.0</td><td>0.41</td><td>44.68</td><td>53.99%</td></tr>
+      <tr><td><strong>dqn_all</strong></td><td>&minus;25,934.8 (&plusmn;514.4)</td><td>2,430.2</td><td>1,307.8</td><td>0.75</td><td>0.08</td><td>2.92</td><td>0.94</td><td>32,303.7</td><td>0.90</td><td>44.65</td><td>54.95%</td></tr>
+      <tr><td><strong>dqn_per</strong></td><td>&minus;26,074.4 (&plusmn;1,238.6)</td><td>1,843.4</td><td>1,107.1</td><td>0.77</td><td>0.07</td><td>3.05</td><td>0.95</td><td>32,380.6</td><td>0.16</td><td>44.51</td><td>54.84%</td></tr>
+      <tr><td>fixed (baseline)</td><td>&minus;129,256.8 (&plusmn;0)</td><td>33,211.0</td><td>15,210.7</td><td>0.52</td><td>0.15</td><td>10.49</td><td>0.96</td><td>72,655.1</td><td>24.83</td><td>36.88</td><td>0.00%</td></tr>
+      <tr><td>random (baseline)</td><td>&minus;193,696.3 (&plusmn;0)</td><td>151,508.1</td><td>50,344.4</td><td>0.23</td><td>0.00</td><td>0.01</td><td>1.00</td><td>115,911.7</td><td>126.04</td><td>47.92</td><td>&minus;57.79%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div class="fig-box">
+      <div class="fig-title">Figure 2. DQN Component Ablation (Mean &plusmn; SD across 5 seeds)</div>
+      <svg id="svg-ablation" viewBox="0 0 430 270" width="100%"></svg>
+      <div class="fig-cap">Best single seed: <code>dqn_dueling_s3</code> (&minus;21,552.3). Lowest seed variance: <code>dqn_all</code> (&plusmn;514.4).</div>
+    </div>
+    <div class="fig-box">
+      <div class="fig-title">Figure 3. Paired 95% Bootstrap CI vs <code>smart</code> (Zoomed)</div>
+      <svg id="svg-ci" viewBox="0 0 430 270" width="100%"></svg>
+      <div class="fig-cap">All DQN variants beat <code>fixed</code> by +103k..+105k (CI strictly &gt; 0) but trail <code>smart</code> by &minus;10.3k..&minus;12.1k.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Criterion 3 — Statistical Indistinguishability Across Top DQN Variants:</strong>
+    The gap between <code>dqn_dueling</code> (&minus;24,300.1 &plusmn; 1,740.0) and vanilla <code>dqn_dqn</code> (&minus;24,455.4 &plusmn; 833.8) is only <strong>+155.3</strong> points—smaller than seed-to-seed noise—with a paired 95% bootstrap CI of <strong>[&minus;319.8, +635.0]</strong> (crossing zero). Similarly, <code>dqn_dueling</code> vs <code>dqn_double</code> is inconclusive (+577.6, CI [&minus;58.4, +1,272.7]). Thus, per Criterion 3, Dueling, Double, and vanilla DQN are statistically tied in aggregate reward, while <code>dqn_dueling</code> is used as the representative tie-breaker on point estimates.
+  </div>
+
+  <h2>5. Diagnostic Breakdown: Why DQN Wins on Energy but Loses on N-Stress</h2>
+  <div class="fig-box">
+    <div class="fig-title">Figure 4. Exact Season Penalty Decomposition &amp; Per-Pivot Reward (Canopy Class Effect)</div>
+    <svg id="svg-decomp" viewBox="0 0 860 300" width="100%"></svg>
+    <div class="fig-cap">Left: 83.2%&ndash;88.6% of DQN's penalty is N-stress, while operating cost is 58%&ndash;83% lower than baselines. Right: High-canopy <code>Pivot_19</code> drives the largest N-stress gap.</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Variant</th><th>Cloudy</th><th>Heatwave</th><th>Normal</th><th>Price2x</th><th>Pumpfail</th><th>Satout</th><th>Criterion 1 (&ge;4/6)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>smart</strong></td><td>&minus;16,469</td><td>&minus;13,388</td><td>&minus;10,231</td><td>&minus;12,969</td><td>&minus;9,364</td><td>&minus;21,568</td><td>reference</td></tr>
+      <tr><td><strong>threshold</strong></td><td>&minus;21,590</td><td>&minus;17,888</td><td>&minus;13,071</td><td>&minus;18,190</td><td>&minus;14,258</td><td>&minus;24,356</td><td>reference</td></tr>
+      <tr><td><strong>dqn_dueling</strong></td><td>&minus;28,266</td><td>&minus;24,269</td><td>&minus;21,749</td><td>&minus;22,435</td><td>&minus;22,385</td><td>&minus;26,697</td><td><span class="badge-fail">0/6 FAIL</span></td></tr>
+      <tr><td><strong>dqn_dqn</strong></td><td>&minus;27,866</td><td>&minus;24,180</td><td>&minus;22,444</td><td>&minus;23,820</td><td>&minus;23,796</td><td>&minus;24,627</td><td><span class="badge-fail">0/6 FAIL</span></td></tr>
+      <tr class="hl"><td><strong>dqn_double</strong></td><td>&minus;29,341</td><td>&minus;24,753</td><td>&minus;22,890</td><td>&minus;23,616</td><td>&minus;24,469</td><td><strong>&minus;24,198</strong></td><td><span class="badge-fail">1/6 (satout) FAIL</span></td></tr>
+      <tr><td><strong>dqn_all</strong></td><td>&minus;30,632</td><td>&minus;26,600</td><td>&minus;22,825</td><td>&minus;24,071</td><td>&minus;26,712</td><td>&minus;24,769</td><td><span class="badge-fail">0/6 FAIL</span></td></tr>
+      <tr><td><strong>dqn_per</strong></td><td>&minus;31,136</td><td>&minus;26,079</td><td>&minus;24,574</td><td>&minus;24,301</td><td>&minus;25,900</td><td>&minus;24,457</td><td><span class="badge-fail">0/6 FAIL</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout green">
+    <strong>Why <code>dqn_double</code> Beats <code>threshold</code> in <code>satout</code>:</strong> When satellite overpasses are blocked (<code>p_clear = 0</code>), baselines suffer sharp N-stress (<code>2.09&ndash;2.17</code>) while spending <code>5,925&ndash;8,049 EGP</code>. <code>dqn_double</code> spends only <strong>727.8 EGP</strong> (81% PV share, 0.00 violations) and wins overall in <code>satout</code> (<strong>&minus;24,197.5 vs &minus;24,356.0</strong>). Across normal scenarios, however, a memoryless MLP cannot remember past fertigations across the 120-hour stale <code>ci_obs</code> window, causing severe N-stress on fast-growing <code>Pivot_19</code>.
+  </div>
+
+  <h2>6. Recommendations &amp; Team Next Steps</h2>
+  <ol>
+    <li><strong>Close the POMDP Gap (Future Work):</strong> Replace the memoryless MLP with a <strong>DRQN (GRU/LSTM)</strong> or augment the state with an explicit decaying nitrogen-application tracker analogous to <code>theta</code>.</li>
+    <li><strong>Cross-Algorithm Integration:</strong> Merge finalized 5-seed Q-learning (Hagar) and REINFORCE (Yousef) validation JSONLs into <code>scripts/report_stats_and_plots.py</code>.</li>
+    <li><strong>Final Test Freeze:</strong> Held-out test pivots (<code>Pivot_06, 09, 21</code>, seeds <code>1000&ndash;1019</code>) have <strong>not</strong> been evaluated yet; per schedule, checkpoint freeze is <strong>Wed 9/12</strong> and the single <code>--split test --final</code> evaluation runs <strong>Thu 10/12</strong> via <code>bash scripts/run_dqn_test.sh</code>.</li>
+  </ol>
+</div>
+
+<script>
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // 1. Learning curves SVG (zoomed y from -120k to -10k for clarity after ep 1000, showing full ep 750..5000)
+  const svgC = document.getElementById("svg-curves");
+  const curves = {
+    dqn_dueling: {c:"#c53030", pts:[[750,-367975],[1000,-81655],[1250,-31346],[1500,-65484],[1750,-52662],[2000,-117727],[2250,-46749],[2500,-37021],[2750,-34292],[3000,-27855],[3250,-27206],[3500,-28409],[3750,-27979],[4000,-28720],[4250,-27584],[4500,-26918],[4750,-26358],[5000,-27593]]},
+    dqn_dqn:     {c:"#2f855a", pts:[[750,-234126],[1000,-62793],[1250,-62113],[1500,-93929],[1750,-109174],[2000,-123313],[2250,-56666],[2500,-37317],[2750,-34019],[3000,-29264],[3250,-27006],[3500,-27620],[3750,-26657],[4000,-27068],[4250,-27327],[4500,-29217],[4750,-28166],[5000,-27673]]},
+    dqn_double:  {c:"#dd6b20", pts:[[750,-241527],[1000,-63928],[1250,-137557],[1500,-105774],[1750,-91143],[2000,-99503],[2250,-62663],[2500,-49392],[2750,-33616],[3000,-28136],[3250,-26935],[3500,-27944],[3750,-29124],[4000,-26730],[4250,-26840],[4500,-26973],[4750,-27524],[5000,-26838]]},
+    dqn_all:     {c:"#2b6cb0", pts:[[750,-300866],[1000,-64754],[1250,-34056],[1500,-35134],[1750,-52964],[2000,-64768],[2250,-65458],[2500,-43951],[2750,-32817],[3000,-28987],[3250,-31367],[3500,-28309],[3750,-27621],[4000,-27174],[4250,-26035],[4500,-26918],[4750,-28806],[5000,-28039]]},
+    dqn_per:     {c:"#805ad5", pts:[[750,-233970],[1000,-43526],[1250,-64196],[1500,-65666],[1750,-77755],[2000,-102246],[2250,-91951],[2500,-53468],[2750,-42351],[3000,-28419],[3250,-27736],[3500,-28278],[3750,-27979],[4000,-27375],[4250,-27302],[4500,-27381],[4750,-27375],[5000,-27655]]}
+  };
+  const x0=74, x1=830, y0=20, y1=235, ymin=-150000, ymax=0;
+  const X = ep => x0 + (ep - 750) / (5000 - 750) * (x1 - x0);
+  const Y = v  => y0 + (ymax - Math.max(v, ymin)) / (ymax - ymin) * (y1 - y0);
+  for (let v=0; v>=-150000; v-=30000) {
+    svgC.appendChild(el("line",{x1:x0,x2:x1,y1:Y(v),y2:Y(v),stroke:"#e2e8f0"}));
+    svgC.appendChild(el("text",{x:x0-6,y:Y(v)+4,"text-anchor":"end","font-size":"11",fill:"#4a5568"}, (v/1000)+"k"));
+  }
+  [1000,1500,2000,2500,3000,3500,4000,4500,5000].forEach(ep=>{
+    svgC.appendChild(el("line",{x1:X(ep),x2:X(ep),y1:y0,y2:y1,stroke:"#f1f5f9"}));
+    svgC.appendChild(el("text",{x:X(ep),y:y1+16,"text-anchor":"middle","font-size":"11",fill:"#4a5568"}, ep));
+  });
+  // Baselines
+  [["smart",-13998,"#2f855a","5,4"],["threshold",-18225,"#d69e2e","2,3"]].forEach(([lbl,v,col,da])=>{
+    svgC.appendChild(el("line",{x1:x0,x2:x1,y1:Y(v),y2:Y(v),stroke:col,"stroke-width":"1.6","stroke-dasharray":da}));
+    svgC.appendChild(el("text",{x:x1-4,y:Y(v)-4,"text-anchor":"end","font-size":"10.5",fill:col,"font-weight":"bold"}, lbl+" ("+v.toLocaleString()+")"));
+  });
+  let lx = x0;
+  for (const [name, obj] of Object.entries(curves)) {
+    const d = obj.pts.filter(p=>p[0]>=1000).map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+    svgC.appendChild(el("path",{d:d,fill:"none",stroke:obj.c,"stroke-width":"2.2"}));
+    svgC.appendChild(el("line",{x1:lx,x2:lx+18,y1:272,y2:272,stroke:obj.c,"stroke-width":"3"}));
+    svgC.appendChild(el("text",{x:lx+24,y:276,"font-size":"11.5",fill:"#2d3748"}, name));
+    lx += 130;
+  }
+  svgC.appendChild(el("line",{x1:x0,x2:x1,y1:y1,y2:y1,stroke:"#4a5568"}));
+  svgC.appendChild(el("line",{x1:x0,x2:x0,y1:y0,y2:y1,stroke:"#4a5568"}));
+
+  // 2. Ablation bar chart
+  const svgA = document.getElementById("svg-ablation");
+  const abl = [
+    ["dueling",-24300,1740],["dqn",-24455,834],["double",-24878,1387],["all",-25935,514],["per",-26074,1239]
+  ];
+  const ax0=55, ax1=415, ay0=18, ay1=225, aymin=-30000;
+  const aY = v => ay0 + (0 - v) / (0 - aymin) * (ay1 - ay0);
+  [0,-5000,-10000,-15000,-20000,-25000,-30000].forEach(v=>{
+    svgA.appendChild(el("line",{x1:ax0,x2:ax1,y1:aY(v),y2:aY(v),stroke:"#e2e8f0"}));
+    svgA.appendChild(el("text",{x:ax0-5,y:aY(v)+4,"text-anchor":"end","font-size":"10",fill:"#4a5568"}, (v/1000)+"k"));
+  });
+  abl.forEach(([n,m,sd],i)=>{
+    const bx = ax0 + 18 + i*70, bw = 42, bh = aY(m) - ay0;
+    svgA.appendChild(el("rect",{x:bx,y:ay0,width:bw,height:bh,fill:"#2b6cb0",opacity:"0.88"}));
+    const cx = bx + bw/2;
+    svgA.appendChild(el("line",{x1:cx,x2:cx,y1:aY(m+sd),y2:aY(m-sd),stroke:"#1a202c","stroke-width":"1.6"}));
+    svgA.appendChild(el("line",{x1:cx-5,x2:cx+5,y1:aY(m+sd),y2:aY(m+sd),stroke:"#1a202c","stroke-width":"1.6"}));
+    svgA.appendChild(el("line",{x1:cx-5,x2:cx+5,y1:aY(m-sd),y2:aY(m-sd),stroke:"#1a202c","stroke-width":"1.6"}));
+    svgA.appendChild(el("text",{x:cx,y:aY(m-sd)+13,"text-anchor":"middle","font-size":"9.5","font-weight":"bold",fill:"#1a202c"}, (m/1000).toFixed(1)+"k"));
+    svgA.appendChild(el("text",{x:cx,y:ay1+16,"text-anchor":"middle","font-size":"10.5",fill:"#2d3748"}, n));
+  });
+  [["smart",-13998,"#2f855a","5,4"],["threshold",-18225,"#d69e2e","2,3"]].forEach(([lbl,v,col,da])=>{
+    svgA.appendChild(el("line",{x1:ax0,x2:ax1,y1:aY(v),y2:aY(v),stroke:col,"stroke-width":"1.8","stroke-dasharray":da}));
+    svgA.appendChild(el("text",{x:ax1-3,y:aY(v)-4,"text-anchor":"end","font-size":"10",fill:col,"font-weight":"bold"}, lbl+" ("+(v/1000).toFixed(1)+"k)"));
+  });
+
+  // 3. Bootstrap CI zoomed
+  const svgCI = document.getElementById("svg-ci");
+  const cis = [
+    ["threshold",-4227,-4582,-3873],["dqn_dueling",-10302,-11523,-9027],["dqn_dqn",-10457,-11831,-9054],
+    ["dqn_double",-10880,-12450,-9281],["dqn_all",-11937,-13651,-10203],["dqn_per",-12076,-13826,-10349]
+  ];
+  const cx0=92, cx1=412, cy0=22, cy1=225, cmin=-16000, cmax=1500;
+  const cX = v => cx0 + (v - cmin) / (cmax - cmin) * (cx1 - cx0);
+  [-15000,-12000,-9000,-6000,-3000,0].forEach(v=>{
+    svgCI.appendChild(el("line",{x1:cX(v),x2:cX(v),y1:cy0,y2:cy1,stroke:v===0?"#1a202c":"#e2e8f0","stroke-dasharray":v===0?"4,3":"none"}));
+    svgCI.appendChild(el("text",{x:cX(v),y:cy1+15,"text-anchor":"middle","font-size":"10",fill:"#4a5568"}, v===0?"0":(v/1000)+"k"));
+  });
+  cis.forEach(([n,m,lo,hi],i)=>{
+    const y = cy0 + 20 + i*31;
+    svgCI.appendChild(el("text",{x:cx0-8,y:y+4,"text-anchor":"end","font-size":"10.5",fill:"#2d3748"}, n));
+    svgCI.appendChild(el("line",{x1:cX(lo),x2:cX(hi),y1:y,y2:y,stroke:"#4a5568","stroke-width":"2"}));
+    svgCI.appendChild(el("line",{x1:cX(lo),x2:cX(lo),y1:y-5,y2:y+5,stroke:"#4a5568","stroke-width":"1.6"}));
+    svgCI.appendChild(el("line",{x1:cX(hi),x2:cX(hi),y1:y-5,y2:y+5,stroke:"#4a5568","stroke-width":"1.6"}));
+    svgCI.appendChild(el("circle",{cx:cX(m),cy:y,r:"4.5",fill:"#c53030"}));
+  });
+
+  // 4. Penalty decomposition + Per-Pivot SVG
+  const svgD = document.getElementById("svg-decomp");
+  const dec = [
+    ["smart",7343,6655,0],["threshold",10839,7386,0],["dqn_dueling",3081,20222,997],
+    ["dqn_dqn",2259,21663,533],["dqn_double",1894,21758,1225],["dqn_all",2430,21911,1594],["dqn_per",1843,22843,1388]
+  ];
+  const dx0=88, dx1=425, dy0=28, dy1=235, dmax=28000;
+  const dX = v => dx0 + v/dmax*(dx1-dx0);
+  svgD.appendChild(el("text",{x:(dx0+dx1)/2,y:16,"text-anchor":"middle","font-size":"12","font-weight":"bold",fill:"#2d3748"},"A. Season Penalty Decomposition (EGP-eq.)"));
+  [0,10000,20000].forEach(v=>{
+    svgD.appendChild(el("line",{x1:dX(v),x2:dX(v),y1:dy0,y2:dy1,stroke:"#e2e8f0"}));
+    svgD.appendChild(el("text",{x:dX(v),y:dy1+15,"text-anchor":"middle","font-size":"10",fill:"#4a5568"}, (v/1000)+"k"));
+  });
+  dec.forEach(([n,cost,ns,oth],i)=>{
+    const y = dy0 + 8 + i*29, h=20;
+    svgD.appendChild(el("text",{x:dx0-6,y:y+14,"text-anchor":"end","font-size":"10.5",fill:"#2d3748"}, n));
+    svgD.appendChild(el("rect",{x:dX(0),y:y,width:dX(cost)-dX(0),height:h,fill:"#2b6cb0"}));
+    svgD.appendChild(el("rect",{x:dX(cost),y:y,width:dX(ns)-dX(0),height:h,fill:"#dd6b20"}));
+    if(oth>0) svgD.appendChild(el("rect",{x:dX(cost+ns),y:y,width:dX(oth)-dX(0),height:h,fill:"#805ad5"}));
+  });
+  [["Operating Cost","#2b6cb0",88],["N-Stress Penalty","#dd6b20",215],["W-Stress / Viol","#805ad5",345]].forEach(([l,c,lx2])=>{
+    svgD.appendChild(el("rect",{x:lx2,y:266,width:12,height:12,fill:c}));
+    svgD.appendChild(el("text",{x:lx2+16,y:276,"font-size":"10.5",fill:"#2d3748"},l));
+  });
+
+  // Panel B: Per-Pivot Reward
+  const px0=510, px1=840, py0=28, py1=235, pymin=-45000;
+  const pY = v => py0 + (0 - v)/(0 - pymin)*(py1-py0);
+  svgD.appendChild(el("text",{x:(px0+px1)/2,y:16,"text-anchor":"middle","font-size":"12","font-weight":"bold",fill:"#2d3748"},"B. Mean Reward by Pivot (Canopy Effect)"));
+  [0,-10000,-20000,-30000,-40000].forEach(v=>{
+    svgD.appendChild(el("line",{x1:px0,x2:px1,y1:pY(v),y2:pY(v),stroke:"#e2e8f0"}));
+    svgD.appendChild(el("text",{x:px0-5,y:pY(v)+4,"text-anchor":"end","font-size":"10",fill:"#4a5568"}, (v/1000)+"k"));
+  });
+  const pivs = [
+    ["Pivot_08 (Bare)", [-7334,-10138,-15196,-14816,-14154]],
+    ["Pivot_10 (Sparse)", [-13014,-17001,-23146,-23426,-23928]],
+    ["Pivot_19 (High Canopy)", [-21647,-27538,-34558,-35124,-39723]]
+  ];
+  const pCols = ["#2f855a","#d69e2e","#c53030","#3182ce","#805ad5"];
+  const pNames = ["smart","threshold","dueling","dqn","all"];
+  pivs.forEach(([pname,vals],gi)=>{
+    const gx = px0 + 18 + gi*108;
+    vals.forEach((v,bi)=>{
+      svgD.appendChild(el("rect",{x:gx+bi*17,y:py0,width:14,height:pY(v)-py0,fill:pCols[bi]}));
+    });
+    svgD.appendChild(el("text",{x:gx+40,y:py1+16,"text-anchor":"middle","font-size":"10",fill:"#2d3748"},pname));
+  });
+  pNames.forEach((n,i)=>{
+    const lx2 = 510 + i*68;
+    svgD.appendChild(el("rect",{x:lx2,y:266,width:10,height:10,fill:pCols[i]}));
+    svgD.appendChild(el("text",{x:lx2+13,y:275,"font-size":"10",fill:"#2d3748"},n));
+  });
+})();
+</script>
+</body>
+</html>

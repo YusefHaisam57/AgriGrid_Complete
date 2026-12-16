@@ -1,0 +1,6 @@
+numpy>=1.26
+gymnasium>=1.0
+torch>=2.2
+pandas>=2.0
+tabulate>=0.9
+shapely>=2.0      # only for data/prep_geo.py (already run; pivot_zones.json is committed)

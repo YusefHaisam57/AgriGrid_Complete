@@ -1,0 +1,591 @@
+[
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s0_best.pt",
+  "stochastic": true,
+  "reward": -20949.317017657257,
+  "pump_off": 0.364483024691358,
+  "pump_low": 0.39560185185185187,
+  "pump_high": 0.2399151234567901,
+  "irrigate": 0.24305555555555555,
+  "fertilise": 0.0295679012345679,
+  "sector_share": [
+   0.23993650793650795,
+   0.23974603174603173,
+   0.25577777777777777,
+   0.2645396825396825
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s0_best.pt",
+  "stochastic": false,
+  "reward": -434494.54823496804,
+  "pump_off": 0.11170524691358025,
+  "pump_low": 0.5924768518518518,
+  "pump_high": 0.2958179012345679,
+  "irrigate": 0.24488425925925925,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.0,
+   6.30179286006869e-05,
+   0.0,
+   0.9999369820713994
+  ],
+  "entropy": null,
+  "distinct_actions": 5
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s1_best.pt",
+  "stochastic": true,
+  "reward": -21882.4527707228,
+  "pump_off": 0.2855632716049383,
+  "pump_low": 0.6298765432098765,
+  "pump_high": 0.08456018518518518,
+  "irrigate": 0.23939814814814814,
+  "fertilise": 0.028371913580246915,
+  "sector_share": [
+   0.22780893444208083,
+   0.23096757558177014,
+   0.29575194997743826,
+   0.24547153999871077
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s1_best.pt",
+  "stochastic": false,
+  "reward": -311704.96158905275,
+  "pump_off": 0.0,
+  "pump_low": 0.9490046296296296,
+  "pump_high": 0.05099537037037037,
+  "irrigate": 0.08968364197530865,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.5686139550890476,
+   0.0,
+   0.43138604491095245,
+   0.0
+  ],
+  "entropy": null,
+  "distinct_actions": 3
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s2_best.pt",
+  "stochastic": true,
+  "reward": -17624.633783675472,
+  "pump_off": 0.27997685185185184,
+  "pump_low": 0.5872993827160494,
+  "pump_high": 0.13272376543209877,
+  "irrigate": 0.2515895061728395,
+  "fertilise": 0.026782407407407408,
+  "sector_share": [
+   0.2332699503158928,
+   0.23768631540207324,
+   0.2613629393363185,
+   0.2676807949457155
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s2_best.pt",
+  "stochastic": false,
+  "reward": -326208.7565579008,
+  "pump_off": 6.944444444444444e-05,
+  "pump_low": 0.9999305555555555,
+  "pump_high": 0.0,
+  "irrigate": 0.17883487654320987,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.0,
+   0.0,
+   0.7674850066876645,
+   0.2325149933123355
+  ],
+  "entropy": null,
+  "distinct_actions": 4
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s3_best.pt",
+  "stochastic": true,
+  "reward": -17895.810139116304,
+  "pump_off": 0.055308641975308645,
+  "pump_low": 0.6850154320987655,
+  "pump_high": 0.2596759259259259,
+  "irrigate": 0.23227623456790122,
+  "fertilise": 0.02189814814814815,
+  "sector_share": [
+   0.2677141813108328,
+   0.2402750556422948,
+   0.2442281500182706,
+   0.2477826130286018
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s3_best.pt",
+  "stochastic": false,
+  "reward": -287255.76300909405,
+  "pump_off": 0.0,
+  "pump_low": 0.9471682098765432,
+  "pump_high": 0.05283179012345679,
+  "irrigate": 0.15253858024691358,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.0,
+   0.3463503465020992,
+   0.0,
+   0.6536496534979007
+  ],
+  "entropy": null,
+  "distinct_actions": 3
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s4_best.pt",
+  "stochastic": true,
+  "reward": -19780.72098429194,
+  "pump_off": 0.4072067901234568,
+  "pump_low": 0.45308641975308644,
+  "pump_high": 0.1397067901234568,
+  "irrigate": 0.2570138888888889,
+  "fertilise": 0.026473765432098766,
+  "sector_share": [
+   0.26173106367648385,
+   0.21756882524242696,
+   0.26554384700831607,
+   0.25515626407277314
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "greedy",
+  "path": "results/reinforce/reinforce_extended_s4_best.pt",
+  "stochastic": false,
+  "reward": -288898.57002915017,
+  "pump_off": 0.016805555555555556,
+  "pump_low": 0.9211728395061728,
+  "pump_high": 0.06202160493827161,
+  "irrigate": 0.11042438271604939,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.0,
+   0.0,
+   0.561665851442946,
+   0.438334148557054
+  ],
+  "entropy": null,
+  "distinct_actions": 4
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_extended_s0_final.pt",
+  "stochastic": true,
+  "reward": -21291.318380468434,
+  "pump_off": 0.42743055555555554,
+  "pump_low": 0.4102777777777778,
+  "pump_high": 0.16229166666666667,
+  "irrigate": 0.27044753086419754,
+  "fertilise": 0.024992283950617283,
+  "sector_share": [
+   0.2160342368045649,
+   0.27509272467902995,
+   0.23537803138373753,
+   0.2734950071326676
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_extended_s1_final.pt",
+  "stochastic": true,
+  "reward": -34966.2110221051,
+  "pump_off": 0.4217361111111111,
+  "pump_low": 0.4703395061728395,
+  "pump_high": 0.10792438271604939,
+  "irrigate": 0.22103395061728395,
+  "fertilise": 0.011998456790123457,
+  "sector_share": [
+   0.2529498010193395,
+   0.1913705229351393,
+   0.25591705648258045,
+   0.2997626195629407
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_extended_s2_final.pt",
+  "stochastic": true,
+  "reward": -26310.550345839893,
+  "pump_off": 0.3635956790123457,
+  "pump_low": 0.5068672839506173,
+  "pump_high": 0.12953703703703703,
+  "irrigate": 0.21876543209876542,
+  "fertilise": 0.019760802469135804,
+  "sector_share": [
+   0.2479895598194131,
+   0.22555727990970656,
+   0.27500705417607224,
+   0.2514461060948081
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_extended_s3_final.pt",
+  "stochastic": true,
+  "reward": -19512.60528050025,
+  "pump_off": 0.1909104938271605,
+  "pump_low": 0.5009259259259259,
+  "pump_high": 0.3081635802469136,
+  "irrigate": 0.23728395061728394,
+  "fertilise": 0.020455246913580246,
+  "sector_share": [
+   0.22736732570239335,
+   0.2545200312174818,
+   0.24843912591050987,
+   0.26967351716961496
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_extended_s4_final.pt",
+  "stochastic": true,
+  "reward": -21424.850196846488,
+  "pump_off": 0.47888888888888886,
+  "pump_low": 0.42852623456790123,
+  "pump_high": 0.09258487654320988,
+  "irrigate": 0.2809490740740741,
+  "fertilise": 0.020648148148148148,
+  "sector_share": [
+   0.2432506660075252,
+   0.24602455301969184,
+   0.23253961714866386,
+   0.27818516382411906
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_lab_s0_final.pt",
+  "stochastic": true,
+  "reward": -25492.22858840149,
+  "pump_off": 0.2760108024691358,
+  "pump_low": 0.6322376543209877,
+  "pump_high": 0.09175154320987654,
+  "irrigate": 0.2720061728395062,
+  "fertilise": 0.01513888888888889,
+  "sector_share": [
+   0.2143991830250766,
+   0.2635878815386361,
+   0.28145920798819923,
+   0.24055372744808806
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_lab_s1_final.pt",
+  "stochastic": true,
+  "reward": -30986.35565212249,
+  "pump_off": 0.22050154320987655,
+  "pump_low": 0.6960802469135803,
+  "pump_high": 0.0834182098765432,
+  "irrigate": 0.22533179012345678,
+  "fertilise": 0.010887345679012346,
+  "sector_share": [
+   0.22271684415984658,
+   0.2280245180289696,
+   0.27945758997363285,
+   0.26980104783755093
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_lab_s2_final.pt",
+  "stochastic": true,
+  "reward": -33616.1295389637,
+  "pump_off": 0.596929012345679,
+  "pump_low": 0.39368055555555553,
+  "pump_high": 0.009390432098765432,
+  "irrigate": 0.26402777777777775,
+  "fertilise": 0.01744598765432099,
+  "sector_share": [
+   0.24124729674440354,
+   0.2613536735051727,
+   0.271728330118651,
+   0.22567069963177275
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_lab_s3_final.pt",
+  "stochastic": true,
+  "reward": -20551.361075858487,
+  "pump_off": 0.4464969135802469,
+  "pump_low": 0.34010802469135804,
+  "pump_high": 0.21339506172839506,
+  "irrigate": 0.271358024691358,
+  "fertilise": 0.02396604938271605,
+  "sector_share": [
+   0.258274567788899,
+   0.25017060964513194,
+   0.2408723839854413,
+   0.25068243858052774
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_lab_s4_final.pt",
+  "stochastic": true,
+  "reward": -26009.51825432639,
+  "pump_off": 0.10493827160493827,
+  "pump_low": 0.6908641975308641,
+  "pump_high": 0.20419753086419754,
+  "irrigate": 0.24194444444444443,
+  "fertilise": 0.01375,
+  "sector_share": [
+   0.23813624186758514,
+   0.23820002551345834,
+   0.2812220946549305,
+   0.242441637964026
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_original_s0_final.pt",
+  "stochastic": true,
+  "reward": -22356.569274224476,
+  "pump_off": 0.10987654320987654,
+  "pump_low": 0.8045524691358025,
+  "pump_high": 0.08557098765432099,
+  "irrigate": 0.2470216049382716,
+  "fertilise": 0.017229938271604937,
+  "sector_share": [
+   0.21443743362279002,
+   0.25726244767914036,
+   0.2569188480039982,
+   0.27138127069407136
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_original_s1_final.pt",
+  "stochastic": true,
+  "reward": -25686.826880934896,
+  "pump_off": 0.08291666666666667,
+  "pump_low": 0.6324074074074074,
+  "pump_high": 0.28467592592592594,
+  "irrigate": 0.22693672839506174,
+  "fertilise": 0.020239197530864197,
+  "sector_share": [
+   0.24320832341640883,
+   0.21665363299445786,
+   0.28281935330318586,
+   0.25731869028594745
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_original_s2_final.pt",
+  "stochastic": true,
+  "reward": -28881.734612728615,
+  "pump_off": 0.07649691358024692,
+  "pump_low": 0.8847376543209876,
+  "pump_high": 0.03876543209876543,
+  "irrigate": 0.2097993827160494,
+  "fertilise": 0.022577160493827162,
+  "sector_share": [
+   0.25619713129827143,
+   0.2480323648400147,
+   0.24979771974990805,
+   0.24597278411180581
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_original_s3_final.pt",
+  "stochastic": true,
+  "reward": -503930.37034416595,
+  "pump_off": 0.0,
+  "pump_low": 1.0,
+  "pump_high": 0.0,
+  "irrigate": 0.0,
+  "fertilise": 0.0,
+  "sector_share": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "entropy": null,
+  "distinct_actions": 1
+ },
+ {
+  "kind": "final",
+  "path": "results/reinforce/reinforce_original_s4_final.pt",
+  "stochastic": true,
+  "reward": -24851.375866208884,
+  "pump_off": 0.07444444444444444,
+  "pump_low": 0.11768518518518518,
+  "pump_high": 0.8078703703703703,
+  "irrigate": 0.22484567901234567,
+  "fertilise": 0.028233024691358025,
+  "sector_share": [
+   0.2631777625257378,
+   0.23376801647220316,
+   0.23448867536032944,
+   0.2685655456417296
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": "results/reinforce/reinforce_extended_s0_best.pt",
+  "stochastic": true,
+  "reward": -20949.317017657257,
+  "pump_off": 0.364483024691358,
+  "pump_low": 0.39560185185185187,
+  "pump_high": 0.2399151234567901,
+  "irrigate": 0.24305555555555555,
+  "fertilise": 0.0295679012345679,
+  "sector_share": [
+   0.23993650793650795,
+   0.23974603174603173,
+   0.25577777777777777,
+   0.2645396825396825
+  ],
+  "entropy": 1.8592411193890888,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": "results/reinforce/reinforce_extended_s1_best.pt",
+  "stochastic": true,
+  "reward": -21882.4527707228,
+  "pump_off": 0.2855632716049383,
+  "pump_low": 0.6298765432098765,
+  "pump_high": 0.08456018518518518,
+  "irrigate": 0.23939814814814814,
+  "fertilise": 0.028371913580246915,
+  "sector_share": [
+   0.22780893444208083,
+   0.23096757558177014,
+   0.29575194997743826,
+   0.24547153999871077
+  ],
+  "entropy": 1.5900839757624967,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": "results/reinforce/reinforce_extended_s2_best.pt",
+  "stochastic": true,
+  "reward": -17624.633783675472,
+  "pump_off": 0.27997685185185184,
+  "pump_low": 0.5872993827160494,
+  "pump_high": 0.13272376543209877,
+  "irrigate": 0.2515895061728395,
+  "fertilise": 0.026782407407407408,
+  "sector_share": [
+   0.2332699503158928,
+   0.23768631540207324,
+   0.2613629393363185,
+   0.2676807949457155
+  ],
+  "entropy": 1.6991721684536265,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": "results/reinforce/reinforce_extended_s3_best.pt",
+  "stochastic": true,
+  "reward": -17895.810139116304,
+  "pump_off": 0.055308641975308645,
+  "pump_low": 0.6850154320987655,
+  "pump_high": 0.2596759259259259,
+  "irrigate": 0.23227623456790122,
+  "fertilise": 0.02189814814814815,
+  "sector_share": [
+   0.2677141813108328,
+   0.2402750556422948,
+   0.2442281500182706,
+   0.2477826130286018
+  ],
+  "entropy": 1.445036490039417,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": "results/reinforce/reinforce_extended_s4_best.pt",
+  "stochastic": true,
+  "reward": -19780.72098429194,
+  "pump_off": 0.4072067901234568,
+  "pump_low": 0.45308641975308644,
+  "pump_high": 0.1397067901234568,
+  "irrigate": 0.2570138888888889,
+  "fertilise": 0.026473765432098766,
+  "sector_share": [
+   0.26173106367648385,
+   0.21756882524242696,
+   0.26554384700831607,
+   0.25515626407277314
+  ],
+  "entropy": 1.781020983701319,
+  "distinct_actions": 27
+ },
+ {
+  "kind": "behaviour",
+  "path": null,
+  "stochastic": true,
+  "reward": -13998.127584520955,
+  "pump_off": 0.7244521604938272,
+  "pump_low": 0.16871913580246914,
+  "pump_high": 0.1068287037037037,
+  "irrigate": 0.21733796296296296,
+  "fertilise": 0.023271604938271604,
+  "sector_share": [
+   0.2571448858593389,
+   0.24550005325380764,
+   0.2413462562573224,
+   0.256008804629531
+  ],
+  "entropy": null,
+  "distinct_actions": 27
+ }
+]

@@ -1,0 +1,1 @@
+[reinforce_lab_s7] ep    10 train(50)    -179307 val    -198640 best    -198640 collapses 0 5s

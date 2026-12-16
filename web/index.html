@@ -1,0 +1,912 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>AgriGrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@500;700;800&display=swap">
+<style>
+/* Concept: a mission-control view of real fields from orbit. Lime = vegetation index, cyan = water, amber = sun and stress. Single dark look by design. */
+:root{
+  --bg:#06100b; --panel:#0c1a13; --panel2:#11251b; --line:#21402f; --fg:#ecf6ee; --muted:#93ad9f;
+  --lime:#b9f23d; --cyan:#22d3ee; --amber:#ffb020; --red:#ff4d5e; --violet:#c084fc; --pink:#ff5c8a; --steel:#8da0b3;
+  --c1:#6b4a2f; --c2:#d9482b; --c3:#f2a93b; --c4:#c8d94a; --c5:#5fbf4b; --c6:#137a4a;
+  --display:'Unbounded','Arial Black',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--lime)}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,3.2vw,34px);line-height:1.15}
+h3{font-size:15px;line-height:1.3}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.muted{color:var(--muted)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(6,16,11,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:52px;overflow-x:auto;white-space:nowrap}
+.brand{font:800 15px var(--display);color:var(--fg);text-decoration:none;display:flex;align-items:center;gap:9px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(185,242,61,.18),0 0 18px var(--lime)}
+nav a.l{color:var(--muted);text-decoration:none;font-size:13px}
+nav a.l:hover{color:var(--fg)}
+section{padding-block:72px 8px}
+.hero{padding-block:36px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.hero h1{font-size:clamp(40px,7.4vw,92px);line-height:.95;font-weight:800;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.lead{font-size:clamp(16px,1.7vw,19px);color:#cfe3d6;max-width:46ch;margin:16px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.stat b{display:block;font:500 22px/1.1 var(--mono);color:var(--fg)}
+.stat span{font-size:11.5px;color:var(--muted);line-height:1.3;display:block;margin-top:3px}
+.mapbox{position:relative;background:radial-gradient(120% 90% at 50% 40%,#0f2a1d 0%,#07120d 70%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#map{display:block;width:100%;aspect-ratio:1/1;cursor:pointer}
+.maptag{position:absolute;left:14px;top:12px;font:500 11px var(--mono);color:var(--muted);letter-spacing:.06em;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:#04100a;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px var(--mono);white-space:nowrap;z-index:3;display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pcard{margin-top:6px}
+.pcard .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{font:500 11px var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.badge.train{color:var(--lime);border-color:rgba(185,242,61,.4)} .badge.val{color:var(--cyan);border-color:rgba(34,211,238,.4)} .badge.test{color:var(--amber);border-color:rgba(255,176,32,.45)}
+.sectors{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;margin:12px 0;font:12px var(--mono)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--panel2)}
+.bar i{display:block;height:100%}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:500 13px var(--body);padding:9px 14px;border-radius:9px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--lime)} .btn:focus-visible,select:focus-visible,input:focus-visible,#map:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.btn.primary{background:var(--lime);color:#0a1a07;border-color:var(--lime);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[aria-pressed="true"]{border-color:var(--lime);color:var(--lime);background:rgba(185,242,61,.08)}
+.sec-head{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;max-width:70ch}
+.sec-head p{margin:0;color:#c3d8cb}
+.room{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.stagebox{background:#050d09;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#stage{display:block;width:100%;aspect-ratio:16/10}
+.bar-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center}
+.panel-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:5px;font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;min-width:0}
+select,input[type=number]{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:14px var(--body);min-height:40px;width:100%;min-width:0}
+input[type=range]{accent-color:var(--lime);width:100%}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.kpi b{display:block;font:500 17px/1.15 var(--mono);font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--muted)}
+.kpi.warn b{color:var(--amber)} .kpi.bad b{color:var(--red)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.manual{display:none;gap:10px;flex-direction:column}
+.manual.on{display:flex}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px}
+.chartbox h3{font:500 12px var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+canvas.ch{display:block;width:100%;height:230px}
+.chlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:4px 2px 8px}
+.chlegend span{display:inline-flex;align-items:center;gap:6px}
+.chlegend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.result{display:none;margin-top:16px;border-color:var(--lime)}
+.result.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+tr.best td{background:rgba(185,242,61,.07)}
+.scroll{overflow-x:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.race-ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-bottom:12px}
+.rbars{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 92px;gap:8px 12px;align-items:center;font-size:13px}
+.rbar{height:18px;border-radius:4px;background:var(--panel2);position:relative;overflow:hidden}
+.rbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.heat td{text-align:center;font:12px var(--mono)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card h3{margin-bottom:8px}
+.card p,.card li{color:#c3d8cb;font-size:14px;margin:0 0 6px}
+.card ul{padding-left:18px;margin:6px 0 0}
+.who{font:500 12px var(--mono);color:var(--lime);margin-bottom:6px;display:block}
+.note{border-left:3px solid var(--amber);padding:10px 14px;background:rgba(255,176,32,.07);border-radius:0 10px 10px 0;color:#e8d8b6;font-size:14px;max-width:80ch}
+footer{padding:48px 0 40px;margin-top:56px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.err{background:#2a0e12;border:1px solid var(--red);color:#ffd9dd;padding:14px;border-radius:10px;margin:16px 0}
+@media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.room{grid-template-columns:minmax(0,1fr)}.charts{grid-template-columns:minmax(0,1fr)}.grid3,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.race-ctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rbars{grid-template-columns:minmax(0,1fr) 78px}.rbars .rbar{grid-column:1/-1;order:3}section{padding-block:52px 4px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i>AgriGrid</a>
+  <a class="l" href="#fields">Fields</a><a class="l" href="#room">Control room</a><a class="l" href="#race">Race</a><a class="l" href="#results">Results</a><a class="l" href="#method">Method</a>
+</div></nav>
+
+<div class="wrap" id="top">
+<div id="fatal"></div>
+<header class="hero" id="fields">
+  <div>
+    <div class="eyebrow">Wadi El Natrun · satellite window 1–27 Nov 2026</div>
+    <h1 style="margin-top:14px">Irrigation that <em>reads</em> the field from orbit.</h1>
+    <p class="lead">A reinforcement-learning controller decides every hour which sector of a centre pivot to water, whether to fertilise, and when to pump, using satellite vegetation readings, weather, a solar array, a battery and a time-of-use tariff.</p>
+    <div class="stats">
+      <div class="stat"><b>15</b><span>real centre pivots mapped from GeoJSON</span></div>
+      <div class="stat"><b>67.3</b><span>feddan per pivot (300 m radius)</span></div>
+      <div class="stat"><b>88%</b><span>of the area is bare or very sparse in the snapshot</span></div>
+      <div class="stat"><b>27</b><span>actions per hour, 720 hours a season</span></div>
+    </div>
+    <div class="card pcard" id="pcard" aria-live="polite"></div>
+  </div>
+  <div>
+    <div class="mapbox">
+      <canvas id="map" tabindex="0" role="img" aria-label="Map of 15 centre pivots coloured by satellite health class. Click a pivot to select it."></canvas>
+      <div class="maptag">REAL GEOMETRY · EACH PIVOT = 4 IRRIGATION SECTORS · COLOUR = MEAN HEALTH CLASS</div>
+      <div class="tip" id="tip"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</header>
+
+<section id="room">
+  <div class="sec-head">
+    <div class="eyebrow">Control room</div>
+    <h2>Run a 30-day season, one hour at a time</h2>
+    <p>The pivot you picked on the map is simulated with its real starting canopy. Pick a controller, a stress scenario and a weather seed. Choose <b>You (manual)</b> to run the farm yourself and see how you rank against the six controllers on the same weather.</p>
+  </div>
+  <div class="room">
+    <div class="stagebox">
+      <canvas id="stage" role="img" aria-label="Top-down view of the pivot with four sectors, tank, battery, solar output and grid price"></canvas>
+      <div class="bar-ctl">
+        <button class="btn primary" id="play" aria-pressed="false">Play</button>
+        <button class="btn" id="step">+1 hour</button>
+        <button class="btn" id="day">+1 day</button>
+        <button class="btn" id="reset">Reset</button>
+        <label class="f" style="flex:1;min-width:140px">Speed <input type="range" id="speed" min="0" max="3" value="1" step="1" aria-describedby="speedv"></label>
+        <span class="mono muted" id="speedv" style="font-size:12px;min-width:70px;text-align:right"></span>
+      </div>
+    </div>
+    <div class="panel-col">
+      <div class="fields">
+        <label class="f">Pivot<select id="s-pivot"></select></label>
+        <label class="f">Scenario<select id="s-scen"></select></label>
+        <label class="f">Controller<select id="s-ctrl"></select></label>
+        <label class="f">Weather seed<input type="number" id="s-seed" value="11" min="0" max="99999"></label>
+      </div>
+      <div class="manual card" id="manual">
+        <div><span class="mono muted" style="font-size:11px">PUMP (refills the tank)</span>
+          <div class="seg" id="m-pump"><button class="btn" data-v="0" aria-pressed="true">Off</button><button class="btn" data-v="1" aria-pressed="false">Low 150 m³/h</button><button class="btn" data-v="2" aria-pressed="false">High 400 m³/h</button></div></div>
+        <div><span class="mono muted" style="font-size:11px">IRRIGATE SECTOR</span>
+          <div class="seg" id="m-zone"><button class="btn" data-v="-1" aria-pressed="true">None</button><button class="btn" data-v="0" aria-pressed="false">S1</button><button class="btn" data-v="1" aria-pressed="false">S2</button><button class="btn" data-v="2" aria-pressed="false">S3</button><button class="btn" data-v="3" aria-pressed="false">S4</button></div></div>
+        <div><button class="btn" id="m-fert" aria-pressed="false">Add nitrogen fertiliser with the water (200 per dose)</button></div>
+        <p class="muted" style="margin:0;font-size:13px">Your choice is applied every hour while the clock runs. Pause, change it, resume.</p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </div>
+  <div class="charts">
+    <div class="chartbox"><h3>Cumulative reward</h3><canvas class="ch" id="ch-reward"></canvas><div class="chlegend" id="lg-reward"></div></div>
+    <div class="chartbox"><h3>Soil moisture per sector and tank</h3><canvas class="ch" id="ch-moist"></canvas><div class="chlegend" id="lg-moist"></div></div>
+  </div>
+  <div class="card result" id="challenge" aria-live="polite"></div>
+</section>
+
+<section id="race">
+  <div class="sec-head">
+    <div class="eyebrow">Controller race</div>
+    <h2>Six controllers, identical weather</h2>
+    <p>Every controller runs the same pivot, the same scenario and the same weather seed. Rewards are negative costs, so the line that stays highest wins.</p>
+  </div>
+  <div class="race-ctl">
+    <label class="f">Pivot<select id="r-pivot"></select></label>
+    <label class="f">Scenario<select id="r-scen"></select></label>
+    <label class="f">Weather seed<input type="number" id="r-seed" value="21" min="0" max="99999"></label>
+    <label class="f">Demo policies<select id="r-note" disabled><option>Q seed 2 · DQN seed 3 · REINFORCE seed 0</option></select></label>
+    <button class="btn primary" id="r-run">Run race</button>
+  </div>
+  <div class="chartbox"><canvas class="ch" id="ch-race" style="height:330px"></canvas><div class="chlegend" id="lg-race"></div></div>
+  <div class="card scroll" style="margin-top:14px"><table id="race-table"></table></div>
+</section>
+
+<section id="results">
+  <div class="sec-head">
+    <div class="eyebrow">Results so far · validation split</div>
+    <h2>How the learners compare with the rules</h2><div style="margin:10px 0 14px;padding:10px 12px;border-left:3px solid #c084fc;background:rgba(192,132,252,.08);border-radius:6px;color:var(--muted);font-size:12px;line-height:1.5">All charts and tables below use validation results only (5 training seeds for learned controllers). Earlier test-split access by REINFORCE and Q-learning is preserved in the project audit; no test results are included in this dashboard.</div>
+    <p>Each learned variant is averaged over 5 training seeds and 180 matched validation episodes per seed: pivots 08, 10 and 19, six scenarios, and weather seeds 700–709. The best checkpoints were selected using validation, so these results are exploratory rather than an unbiased final estimate. The interactive simulator uses one frozen demo policy per learned algorithm.</p>
+  </div>
+  <div class="card"><h3 style="margin-bottom:12px">Mean season reward (closer to zero is better, log scale)</h3><div class="rbars" id="res-bars"></div></div>
+  <div class="card scroll" style="margin-top:14px"><table id="res-table"></table></div>
+  <div class="card scroll" style="margin-top:14px"><h3 style="margin-bottom:10px">Reward by scenario</h3><table class="heat" id="res-heat"></table></div>
+  <p class="note" style="margin-top:14px">REINFORCE extendedF has the highest point-estimate mean reward in this validation table, while the smart rule remains stronger in some individual scenarios. Its eight engineered inputs were developed after inspecting validation behaviour, and DQN uses a different 20-input representation, so this is not a clean algorithm-only comparison. Prior test-split access by REINFORCE and Q-learning is documented in the project audit; the test set is locked and is not an untouched final benchmark.</p>
+</section>
+
+<section id="method">
+  <div class="sec-head">
+    <div class="eyebrow">Method</div>
+    <h2>One environment, three course algorithms</h2>
+    <p>Everything is trained on the same simulator, the same 27 actions, 5,000 episodes per run and the same pivot-wise split.</p>
+  </div>
+  <div class="grid3">
+    <div class="card"><span class="who">STATE · 20 numbers</span><h3>What the controller sees</h3><ul><li>Hour of day, tank level, battery charge, temperature</li><li>Soil-moisture estimate for 4 sectors</li><li>Last satellite NDVI and chlorophyll for 4 sectors, plus how old the reading is</li><li>Solar output and the current tariff</li></ul></div>
+    <div class="card"><span class="who">ACTION · 27 choices</span><h3>What it can do each hour</h3><ul><li>Pump off, low or high, refilling the tank</li><li>Water nothing or one of 4 sectors</li><li>Optionally add nitrogen with the water</li></ul></div>
+    <div class="card"><span class="who">REWARD</span><h3>What it is scored on</h3><ul><li>Grid electricity and fertiliser cost</li><li>Water stress and nitrogen stress of the crop</li><li>Low tank pressure and wasted water</li></ul></div>
+  </div>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card"><span class="who">Hagar</span><h3>Q-learning</h3><p>Tabular Q-learning and Double Q-learning over three state discretisations, plus a macro-action ablation.</p></div>
+    <div class="card"><span class="who">Jana + Donya</span><h3>DQN</h3><p>Replay buffer and target network, with Double, Dueling and Prioritized replay as separate ablations.</p></div>
+    <div class="card"><span class="who">Yousef</span><h3>REINFORCE</h3><p>Plain, lab-improved (normalised returns, entropy bonus, gradient clipping) and a learned-baseline version.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h3>Fair evaluation</h3><ul><li>Original protocol designated 9 training, 3 validation and 3 test pivots. The supplied archives already contain REINFORCE and Q-learning test evaluations, so the test split is not an untouched benchmark and further test runs are blocked.</li><li>Six scenarios: normal, heatwave, multi-day clouds, pump failure, satellite outage, double electricity price.</li><li>Paired bootstrap confidence intervals over identical validation episodes; no new test-split inference is claimed.</li><li>Three rule-based baselines the learners must beat: fixed schedule, moisture threshold, smart rule.</li></ul></div>
+    <div class="card"><h3>What is real and what is assumed</h3><ul><li><b>Real:</b> pivot positions, sizes and the satellite health classes from the GeoJSON files.</li><li><b>Assumed:</b> wheat, sandy soil, the mapping from health class to starting canopy, equipment sizes and the tariff.</li><li>The data is one snapshot, so crop growth comes from an FAO-56-style model, not from the data.</li><li>All numbers are simulation results, not field trials.</li></ul></div>
+  </div>
+</section>
+<footer>AgriGrid · Advanced Machine Learning term project · Yousef, Hagar, Jana, Donya. Source data: Tayseer GeoJSON health zones and farm boundaries.</footer>
+</div>
+
+<script>
+/* AgriGrid simulator v3 - line-by-line twin of env/farm_env.py (verified against Python in tests/parity_test.js) */
+var SIM = (function () {
+  'use strict';
+  var NZ = 4, AREA = Math.PI * 300 * 300 / 4;
+  var CROPS = ['Wheat', 'Wheat', 'Wheat', 'Wheat'];
+  var CANOPY_RANGE = { 1: [0.02, 0.05], 2: [0.05, 0.15], 3: [0.15, 0.30], 4: [0.30, 0.50], 5: [0.50, 0.70], 6: [0.70, 0.90] };
+  var PIVOTS = {};   /* filled by SIM.loadPivots(data.pivots) from data/pivot_zones.json */
+  var KCMAX = [1.15, 1.15, 1.15, 1.15];
+  var TAW = 60, IRR_MM = 3, IRR_VOL = IRR_MM / 1000 * AREA, TANK_CAP = 1500;
+  var PUMP_FLOW = [0, 150, 400], PUMP_KWH = [0, 0.35, 0.50], BOOSTER_KWH = 0.15;
+  var PV_KW = 120, BAT_KWH = 200, BAT_KW = 60, BAT_EFF = 0.92, MIN_PRESS = 0.15;
+  var PASS_DAYS = [2, 7, 12, 17, 22, 27], PASS_HOUR = 11;
+  var N_DOSE = 0.30, FERT_COST = 200, GROWTH = 0.08;
+  var W_STRESS = 600, W_NSTRESS = 250, W_VIOL = 150, W_WASTE = 0.3;
+  var DAYLIGHT_SUM = 7.639437268410976;
+  var N_CSTATES = 1920;
+
+  var SCENARIOS = {
+    normal: {}, heatwave: { heatwave: true }, cloudy: { cloudy: true },
+    pumpfail: { pump_derate: 0.5 }, satout: { sat_outage: true }, price2x: { price_mult: 2.0 }
+  };
+
+  function RNG(seed) {
+    var a = seed >>> 0;
+    var self = {
+      next: function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      },
+      normal: function () {
+        var u1 = self.next(), u2 = self.next();
+        return Math.sqrt(-2 * Math.log(1 - u1)) * Math.cos(2 * Math.PI * u2);
+      }
+    };
+    return self;
+  }
+
+  function touPrice(h, mult) {
+    var p = (h >= 18 && h < 22) ? 2.5 : (h >= 6 && h < 18) ? 1.5 : 1.0;
+    return p * mult;
+  }
+  function clamp(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }
+
+  function Farm(opts) {
+    opts = opts || {};
+    this.days = opts.days || 30; this.T = this.days * 24;
+    this.heatwave = !!opts.heatwave; this.cloudy = !!opts.cloudy;
+    this.price_mult = opts.price_mult || 1.0; this.pump_derate = opts.pump_derate == null ? 1.0 : opts.pump_derate;
+    this.sat_outage = !!opts.sat_outage; this.pivot = opts.pivot || 'Pivot_01';
+  }
+  var P = Farm.prototype;
+
+  P._weather = function (rng) {
+    var D = this.days, x = this.heatwave ? 38 : 30, bt = [], cl = [], d;
+    for (d = 0; d < D; d++) {
+      x += 0.6 * rng.normal();
+      bt.push(Math.min(Math.max(x, 22), this.heatwave ? 46 : 40));
+    }
+    var lo = this.cloudy ? 0.25 : 0.75, hi = this.cloudy ? 0.70 : 1.0;
+    for (d = 0; d < D; d++) cl.push(lo + (hi - lo) * rng.next());
+    for (d = 1; d < D; d++) cl[d] = 0.6 * cl[d - 1] + 0.4 * cl[d];
+    this.base_t = bt; this.cloud = cl;
+  };
+  P.sun = function (t) { var h = t % 24; return (h >= 6 && h <= 18) ? Math.sin(Math.PI * (h - 6) / 12) : 0; };
+  P.pvFrac = function (t) { return this.sun(t) * this.cloud[Math.min(Math.floor(t / 24), this.days - 1)]; };
+  P.temp = function (t) {
+    var d = Math.min(Math.floor(t / 24), this.days - 1), h = t % 24;
+    return this.base_t[d] + 6 * Math.sin(2 * Math.PI * (h - 9) / 24);
+  };
+  P._ndvi = function (i) { return 0.15 + 0.75 * this.canopy[i]; };
+  P._ci = function (i) { return clamp(0.15 + 0.80 * this.nit[i], 0, 1); };
+  P.yieldIndex = function () { var s = 0; for (var i = 0; i < NZ; i++) s += this.canopy[i]; return 100 * s / NZ; };
+
+  P.obs = function () {
+    var t = Math.min(this.t, this.T - 1), h = t % 24;
+    return [Math.sin(2 * Math.PI * h / 24), Math.cos(2 * Math.PI * h / 24), this.tank / TANK_CAP]
+      .concat(this.theta, this.ndvi_obs, this.ci_obs,
+        [this.sat_age / 240, this.pvFrac(t), touPrice(h, this.price_mult) / 2.5, this.soc, (this.temp(t) - 20) / 30]);
+  };
+
+  P.reset = function (seed, pivot) {
+    if (pivot) this.pivot = pivot;
+    var rng = RNG(seed == null ? 0 : seed), i, k;
+    this._weather(rng);
+    this.theta = []; this.canopy = []; this.nit = [];
+    for (i = 0; i < NZ; i++) this.theta.push(0.6 + 0.3 * rng.next());
+    var secs = PIVOTS[this.pivot].sectors;
+    for (i = 0; i < NZ; i++) {
+      var u = [], c, v = 0;
+      for (c = 0; c < 6; c++) u.push(rng.next());
+      for (c = 1; c <= 6; c++) v += secs[i].frac[String(c)] * (CANOPY_RANGE[c][0] + (CANOPY_RANGE[c][1] - CANOPY_RANGE[c][0]) * u[c - 1]);
+      this.canopy.push(v);
+    }
+    for (i = 0; i < NZ; i++) this.nit.push(0.35 + 0.45 * rng.next());
+    var initNoise = []; for (i = 0; i < 2 * NZ; i++) initNoise.push(rng.normal());
+    this.pass_u = []; for (k = 0; k < PASS_DAYS.length; k++) this.pass_u.push(rng.next());
+    this.pass_noise = [];
+    for (k = 0; k < PASS_DAYS.length; k++) { var row = []; for (i = 0; i < 2 * NZ; i++) row.push(rng.normal()); this.pass_noise.push(row); }
+    this.p_clear = this.sat_outage ? 0 : (this.cloudy ? 0.35 : 0.75);
+    this.t = 0; this.tank = 0.5 * TANK_CAP; this.soc = 0.5;
+    this.ndvi_obs = []; this.ci_obs = [];
+    for (i = 0; i < NZ; i++) this.ndvi_obs.push(this._ndvi(i) + 0.02 * initNoise[i]);
+    for (i = 0; i < NZ; i++) this.ci_obs.push(this._ci(i) + 0.03 * initNoise[NZ + i]);
+    this.sat_age = 0; this.sat_fresh = 0;
+    this.stats = { cost: 0, fert_cost: 0, fert_n: 0, grid_kwh: 0, load_kwh: 0, pv_used: 0, wstress: 0, nstress: 0,
+      viol: 0, waste_m3: 0, water_m3: 0, unmet_m3: 0, day_hours: 0, wds_hours: 0 };
+    this.last = null; this.ret = 0;
+    return this.obs();
+  };
+
+  /* returns {obs, reward, done}; this.last holds the hour's flows for the visuals */
+  P.step = function (a) {
+    var pm = Math.floor(a / 9), j = a % 9, zone = -1, fert = false, i;
+    if (j >= 1) { zone = (j - 1) % 4; fert = j >= 5; }
+    var t = this.t, h = t % 24, S = this.stats;
+
+    var flow = PUMP_FLOW[pm] * this.pump_derate;
+    var inflow = Math.min(flow, TANK_CAP - this.tank);
+    var pumpKwh = inflow * PUMP_KWH[pm];
+    this.tank += inflow;
+
+    var viol = 0, booster = 0, depth = [0, 0, 0, 0], supplied = 0, dosed = false;
+    if (zone >= 0) {
+      var need = IRR_VOL, lowP = this.tank / TANK_CAP < MIN_PRESS;
+      supplied = Math.min(need, this.tank);
+      if (lowP || supplied < need) { viol = 1; S.unmet_m3 += need - supplied; }
+      if (lowP) supplied *= 0.5;
+      this.tank -= supplied;
+      booster = supplied * BOOSTER_KWH;
+      depth[zone] = supplied / AREA * 1000;
+      S.water_m3 += supplied;
+      if (fert && supplied > 0) { this.nit[zone] = Math.min(1, this.nit[zone] + N_DOSE); S.fert_cost += FERT_COST; S.fert_n += 1; dosed = true; }
+    }
+
+    var sun = this.sun(t), et0 = 0.9 * sun * (this.temp(t) / 30), sf = sun / DAYLIGHT_SUM;
+    var wst = 0, nst = 0, wasteMm = 0, allOk = true;
+    for (i = 0; i < NZ; i++) {
+      var th = this.theta[i], ks = clamp(th / 0.5, 0, 1), fN = Math.min(1, 0.4 + 1.2 * this.nit[i]);
+      var c = this.canopy[i], kc = KCMAX[i] * (0.25 + 0.75 * c);
+      var aw = th * TAW - kc * et0 * ks + depth[i];
+      var waste = Math.max(aw - TAW, 0);
+      aw = Math.min(Math.max(aw, 0), TAW);
+      this.theta[i] = aw / TAW;
+      this.canopy[i] = Math.min(1, c + GROWTH * sf * c * (1 - c) * Math.min(ks, fN));
+      this.nit[i] = Math.max(0, this.nit[i] - 0.03 * c * sf - 0.01 * waste);
+      if (et0 > 0) wst += (1 - ks);
+      if (sun > 0) nst += (1 - fN);
+      if (ks < 1) allOk = false;
+      wasteMm += waste;
+    }
+    var waste_m3 = wasteMm / 1000 * AREA;
+    if (sun > 0) { S.day_hours += 1; if (allOk) S.wds_hours += 1; }
+
+    var load = pumpKwh + booster, pv = PV_KW * this.pvFrac(t);
+    var usedPv = Math.min(pv, load), surplus = pv - usedPv, deficit = load - usedPv;
+    var be = this.soc * BAT_KWH, socBefore = this.soc, batFlow = 0;
+    if (surplus > 0) { var ch = Math.min(surplus, BAT_KW, (BAT_KWH - be) / BAT_EFF); be += ch * BAT_EFF; batFlow = ch; }
+    if (deficit > 0) { var dis = Math.min(deficit, BAT_KW, be * BAT_EFF); be -= dis / BAT_EFF; deficit -= dis; batFlow = -dis; }
+    this.soc = be / BAT_KWH;
+    var grid = deficit, price = touPrice(h, this.price_mult), cost = grid * price;
+    var fcost = (fert && depth[zone] > 0) ? FERT_COST : 0;
+    var reward = -(cost + fcost + W_STRESS * wst + W_NSTRESS * nst + W_VIOL * viol + W_WASTE * waste_m3);
+
+    S.cost += cost; S.grid_kwh += grid; S.load_kwh += load; S.pv_used += usedPv;
+    S.wstress += wst; S.nstress += nst; S.viol += viol; S.waste_m3 += waste_m3;
+
+    this.sat_age += 1; this.sat_fresh = 0;
+    var day = Math.floor(t / 24);
+    if (h === PASS_HOUR) {
+      var k = PASS_DAYS.indexOf(day);
+      if (k >= 0) {
+        if (this.pass_u[k] < this.p_clear) {
+          var nz = this.pass_noise[k];
+          for (i = 0; i < NZ; i++) this.ndvi_obs[i] = this._ndvi(i) + 0.02 * nz[i];
+          for (i = 0; i < NZ; i++) this.ci_obs[i] = this._ci(i) + 0.03 * nz[NZ + i];
+          this.sat_age = 0; this.sat_fresh = 1;
+        } else this.sat_fresh = -1; /* pass happened but clouds blocked it */
+      }
+    }
+
+    this.last = { t: t, h: h, pm: pm, zone: zone, fert: fert, dosed: dosed, inflow: inflow, supplied: supplied,
+      pv: pv, load: load, grid: grid, batFlow: batFlow, price: price, cost: cost, reward: reward, viol: viol,
+      wst: wst, nst: nst, waste_m3: waste_m3, et0: et0, temp: this.temp(t), cloud: this.cloud[Math.min(day, this.days - 1)] };
+    this.ret += reward;
+    this.t += 1;
+    return { obs: this.obs(), reward: reward, done: this.t >= this.T };
+  };
+
+  /* ---------------- controllers ---------------- */
+  function A(pump, zone, fert) { return pump * 9 + (zone < 0 ? 0 : zone + 1 + (fert ? 4 : 0)); }
+  function argminIdx(v, exclude) {
+    var best = -1;
+    for (var i = 0; i < v.length; i++) { if (i === exclude) continue; if (best < 0 || v[i] < v[best]) best = i; }
+    return best;
+  }
+  function hourFromObs(o) {
+    var ang = Math.atan2(o[0], o[1]); ang = ((ang % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    return Math.round(ang / (2 * Math.PI) * 24) % 24;
+  }
+  var C = {};
+  C.fixed = function (o, env) {
+    var t = env.t, h = t % 24, d = Math.floor(t / 24);
+    if (h >= 6 && h < 18) { var zone = Math.floor((h - 6) / 3), fert = (d % 10 === 4) && (h - 6) % 3 === 0; return A(1, zone, fert); }
+    return A(1, -1, false);
+  };
+  C.threshold = function (o) {
+    var th = o.slice(3, 7), ci = o.slice(11, 15), tank = o[2], z = argminIdx(th);
+    var pump = tank < 0.25 ? 2 : tank < 0.40 ? 1 : 0;
+    if (th[z] < 0.55) return A(pump, z, ci[z] < 0.5);
+    return A(pump, -1, false);
+  };
+  C.smart = function (o) {
+    var th = o.slice(3, 7), ci = o.slice(11, 15), tank = o[2], pv = o[16], h = hourFromObs(o);
+    var cheap = pv > 0.4 || h >= 22 || h < 6, z = argminIdx(th), zone = -1, fert = false;
+    if (th[z] < 0.45 || (th[z] < 0.65 && cheap)) { zone = z; fert = ci[z] < 0.5; }
+    else if (cheap) { var zn = argminIdx(ci); if (ci[zn] < 0.45 && th[zn] < 0.85) { zone = zn; fert = true; } }
+    var pump = tank < 0.20 ? 2 : (tank < 0.90 && cheap) ? (pv > 0.6 ? 2 : 1) : 0;
+    return A(pump, zone, fert);
+  };
+  function compactState(o) {
+    var h = hourFromObs(o);
+    var tod = (h >= 18 && h < 22) ? 4 : (h >= 22 || h < 6) ? 0 : 1 + Math.floor((h - 6) / 4);
+    var tank = o[2], tb = tank < 0.15 ? 0 : tank < 0.30 ? 1 : tank < 0.60 ? 2 : 3;
+    var th = o.slice(3, 7), dry = Math.min.apply(null, th);
+    var db = dry < 0.35 ? 0 : dry < 0.5 ? 1 : dry < 0.65 ? 2 : 3;
+    var cnt = 0; for (var i = 0; i < 4; i++) if (th[i] < 0.6) cnt++; cnt = Math.min(cnt, 2);
+    var pvb = o[16] > 0.3 ? 1 : 0, sb = o[18] > 0.5 ? 1 : 0, nb = Math.min.apply(null, o.slice(11, 15)) < 0.5 ? 1 : 0;
+    return ((((((tod * 4 + tb) * 4 + db) * 3 + cnt) * 2 + pvb) * 2 + sb) * 2 + nb);
+  }
+  function compactAction(c, o) {
+    var pm = Math.floor(c / 5), ch = c % 5, th = o.slice(3, 7), ci = o.slice(11, 15), j;
+    if (ch === 0) j = 0;
+    else if (ch === 1) j = argminIdx(th) + 1;
+    else if (ch === 2) j = argminIdx(th) + 5;
+    else if (ch === 3) { var d = argminIdx(th); j = argminIdx(th, d) + 1; }
+    else j = argminIdx(ci) + 5;
+    return pm * 9 + j;
+  }
+  C.makeQ = function (policyStr) {
+    return function (o) { return compactAction(parseInt(policyStr.charAt(compactState(o)), 16), o); };
+  };
+
+  function runEpisode(policy, seed, opts) {
+    var env = new Farm(opts), o = env.reset(seed, opts && opts.pivot), done = false;
+    while (!done) { var r = env.step(policy(o, env)); o = r.obs; done = r.done; }
+    return env;
+  }
+  function metrics(env) {
+    var s = env.stats;
+    return { reward: env.ret, cost: s.cost + s.fert_cost, grid_kwh: s.grid_kwh, pv_share: s.pv_used / Math.max(s.load_kwh, 1e-9),
+      wstress: s.wstress / env.days, nstress: s.nstress / env.days, wds: s.wds_hours / Math.max(s.day_hours, 1), viol: s.viol, water_m3: s.water_m3,
+      waste_m3: s.waste_m3, fert_n: s.fert_n, yield_index: env.yieldIndex() };
+  }
+
+  return { loadPivots: function (p) { PIVOTS = p; }, PIVOTS: function () { return PIVOTS; }, Farm: Farm, C: C, SCENARIOS: SCENARIOS, CROPS: CROPS, NZ: NZ, TANK_CAP: TANK_CAP, PV_KW: PV_KW, BAT_KWH: BAT_KWH,
+    IRR_VOL: IRR_VOL, PUMP_FLOW: PUMP_FLOW, AREA: AREA, PASS_DAYS: PASS_DAYS, PASS_HOUR: PASS_HOUR, KCMAX: KCMAX,
+    runEpisode: runEpisode, metrics: metrics, touPrice: touPrice, compactState: compactState, compactAction: compactAction,
+    hourFromObs: hourFromObs, RNG: RNG, A: A };
+})();
+if (typeof module !== 'undefined') module.exports = SIM;
+
+/* Trained agents running in the browser (weights exported from the PyTorch / NumPy checkpoints). Needs SIM (sim.js). */
+var AGENTS = (function () {
+  'use strict';
+  function argmax(v) { var b = 0; for (var i = 1; i < v.length; i++) if (v[i] > v[b]) b = i; return b; }
+  function dense(W, b, x, relu) {
+    var out = new Array(W.length);
+    for (var j = 0; j < W.length; j++) { var s = b[j], w = W[j]; for (var i = 0; i < x.length; i++) s += w[i] * x[i]; out[j] = relu && s < 0 ? 0 : s; }
+    return out;
+  }
+  /* tabular Q-learning, state design A (2,560 states, identical to algos/q_learning/train_q.py::state_A) */
+  function power(o) {
+    var h = SIM.hourFromObs(o), pv = o[16];
+    if (h >= 18 && h < 22) return 4;
+    if (h >= 22 || h < 6) return 0;
+    if (pv > 0.60) return 3;
+    if (pv > 0.35) return 2;
+    return 1;
+  }
+  function tankBin(o) { return o[2] < 0.22 ? 0 : o[2] < 0.45 ? 1 : o[2] < 0.85 ? 2 : 3; }
+  function stateA(o) {
+    var th = o.slice(3, 7), z = 0, i, cnt2 = 0;
+    for (i = 1; i < 4; i++) if (th[i] < th[z]) z = i;
+    for (i = 0; i < 4; i++) if (th[i] < 0.55) cnt2++;
+    cnt2 = cnt2 >= 2 ? 1 : 0;
+    var d = th[z], db = d < 0.45 ? 0 : d < 0.55 ? 1 : d < 0.65 ? 2 : 3;
+    var ci = o.slice(11, 15), minCi = Math.min(ci[0], ci[1], ci[2], ci[3]);
+    var s = power(o);
+    s = s * 4 + tankBin(o); s = s * 4 + z; s = s * 4 + db;
+    s = s * 2 + cnt2; s = s * 2 + (ci[z] < 0.55 ? 1 : 0); s = s * 2 + (minCi < 0.45 ? 1 : 0);
+    return s;
+  }
+  function makeQ(w) { return function (o) { return argmax(w.Q[stateA(o)]); }; }
+  /* DQN with Dueling head (the "all" variant), greedy */
+  function makeDQN(w) {
+    return function (o) {
+      var z = dense(w['body.0.weight'], w['body.0.bias'], o, true); z = dense(w['body.2.weight'], w['body.2.bias'], z, true);
+      var v = dense(w['v.weight'], w['v.bias'], z, false)[0], adv = dense(w['adv.weight'], w['adv.bias'], z, false), m = 0, i;
+      for (i = 0; i < adv.length; i++) m += adv[i]; m /= adv.length;
+      var q = adv.map(function (a) { return v + a - m; });
+      return argmax(q);
+    };
+  }
+  /* REINFORCE: stochastic policy, sampled with a seeded Mulberry32 stream so a replay is reproducible */
+  function withFeatures(o) {
+    var th = o.slice(3, 7), z = 0, i, f = o.slice();
+    for (i = 1; i < 4; i++) if (th[i] < th[z]) z = i;
+    for (i = 0; i < 4; i++) f.push(th[i] - th[z]);
+    for (i = 0; i < 4; i++) f.push(i === z ? 1 : 0);
+    return f;
+  }
+  function reinforceLogits(w, o) {
+    if (w.features) o = withFeatures(o);
+    var z = dense(w['0.weight'], w['0.bias'], o, true); z = dense(w['2.weight'], w['2.bias'], z, true); return dense(w['4.weight'], w['4.bias'], z, false);
+  }
+  function makeReinforce(w, seed) {
+    var rng = SIM.RNG((seed >>> 0) + 777);
+    return function (o) {
+      var lg = reinforceLogits(w, o), mx = Math.max.apply(null, lg), p = lg.map(function (x) { return Math.exp(x - mx); }), s = 0, i;
+      for (i = 0; i < p.length; i++) s += p[i];
+      var u = rng.next() * s, c = 0;
+      for (i = 0; i < p.length; i++) { c += p[i]; if (u < c) return i; }
+      return p.length - 1;
+    };
+  }
+  return { stateA: stateA, makeQ: makeQ, makeDQN: makeDQN, makeReinforce: makeReinforce, reinforceLogits: reinforceLogits };
+})();
+if (typeof module !== 'undefined') module.exports = AGENTS;
+
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var CLASS_COL = ['#6b4a2f', '#d9482b', '#f2a93b', '#c8d94a', '#5fbf4b', '#137a4a'];
+var CLASS_NAME = ['Bare soil', 'Very sparse / severe stress', 'Low vigour / stressed', 'Moderate', 'Good', 'Very good'];
+var SECT_COL = ['#22d3ee', '#b9f23d', '#ffb020', '#ff5c8a'];
+var SCEN = [['normal', 'Normal'], ['heatwave', 'Heatwave'], ['cloudy', 'Multi-day clouds'], ['pumpfail', 'Pump failure (50%)'], ['satout', 'Satellite outage'], ['price2x', 'Electricity price ×2']];
+var SPEEDS = [6, 24, 72, 240];
+var D = {}, CTRL = [], S = {};
+var TWO_PI = Math.PI * 2;
+
+/* ---------- helpers ---------- */
+function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+function mix(a, b, f) { var x = hex(a), y = hex(b); f = Math.max(0, Math.min(1, f)); return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * f) + ',' + Math.round(x[1] + (y[1] - x[1]) * f) + ',' + Math.round(x[2] + (y[2] - x[2]) * f) + ')'; }
+function ramp(m) { var i = Math.max(0, Math.min(4, Math.floor(m - 1))); return mix(CLASS_COL[i], CLASS_COL[i + 1], m - 1 - i); }
+function fit(c) {
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx: ctx, W: w, H: h };
+}
+function fmtN(x, d) { return (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('en-US', { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d }); }
+function fmtK(x) { return (x < 0 ? '−' : '') + (Math.abs(x) / 1000).toFixed(1) + 'k'; }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function pivLabel(n) { return n.replace('Pivot_', 'Pivot ').replace('_', ' '); }
+function shortName(n) { return n.replace('Pivot_', ''); }
+
+/* ---------- controllers ---------- */
+function buildCtrl() {
+  CTRL = [
+    { id: 'fixed', name: 'Fixed schedule', color: '#8da0b3', make: function () { return SIM.C.fixed; } },
+    { id: 'threshold', name: 'Moisture threshold', color: '#ffb020', make: function () { return SIM.C.threshold; } },
+    { id: 'smart', name: 'Smart rule', color: '#22d3ee', make: function () { return SIM.C.smart; } },
+    { id: 'q', name: 'Q-learning (design A, 27 actions)', color: '#c084fc', make: function () { return AGENTS.makeQ(D.agents.q); } },
+    { id: 'dqn', name: 'DQN (Dueling, frozen seed 3)', color: '#ff5c8a', make: function () { return AGENTS.makeDQN(D.agents.dqn); } },
+    { id: 'reinforce', name: 'REINFORCE extendedF (seed 0)', color: '#b9f23d', make: function (seed) { return AGENTS.makeReinforce(D.agents.reinforce, seed); } }
+  ];
+}
+function ctrlById(id) { for (var i = 0; i < CTRL.length; i++) if (CTRL[i].id === id) return CTRL[i]; return null; }
+function newEnv(pivot, scen, seed) {
+  var env = new SIM.Farm(Object.assign({ pivot: pivot }, SIM.SCENARIOS[scen])); env.reset(seed, pivot); return env;
+}
+function runFull(c, seed, pivot, scen) {
+  var env = new SIM.Farm(Object.assign({ pivot: pivot }, SIM.SCENARIOS[scen])), o = env.reset(seed, pivot), pol = c.make(seed), cum = [], done = false;
+  while (!done) { var r = env.step(pol(o, env)); o = r.obs; done = r.done; cum.push(env.ret); }
+  return { cum: cum, m: SIM.metrics(env) };
+}
+
+/* ---------- map ---------- */
+var MAP = { sel: null, hover: null, pos: {} };
+function layoutMap() {
+  var c = $('#map'), f = fit(c), W = f.W, H = f.H, names = Object.keys(D.piv.pivots), lat0 = 30.2, lon0 = 30.07, M = 111194.9, k = Math.cos(lat0 * Math.PI / 180) * M, xs = [], ys = [];
+  names.forEach(function (n) { var p = D.piv.pivots[n]; var x = (p.lon - lon0) * k, y = (lat0 - p.lat) * M; MAP.pos[n] = { x: x, y: y }; xs.push(x); ys.push(y); });
+  var minx = Math.min.apply(null, xs) - 340, maxx = Math.max.apply(null, xs) + 340, miny = Math.min.apply(null, ys) - 340, maxy = Math.max.apply(null, ys) + 340;
+  var pad = 14, s = Math.min((W - 2 * pad) / (maxx - minx), (H - 2 * pad) / (maxy - miny));
+  var ox = (W - (maxx - minx) * s) / 2 - minx * s, oy = (H - (maxy - miny) * s) / 2 - miny * s;
+  names.forEach(function (n) { var q = MAP.pos[n]; q.cx = q.x * s + ox; q.cy = q.y * s + oy; q.r = 300 * s; });
+}
+function drawMap() {
+  var c = $('#map'), f = fit(c), ctx = f.ctx, W = f.W, H = f.H; layoutMap();
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(147,173,159,.07)'; ctx.lineWidth = 1;
+  for (var g = 0; g < W; g += 38) { ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, H); ctx.stroke(); }
+  for (g = 0; g < H; g += 38) { ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(W, g); ctx.stroke(); }
+  Object.keys(D.piv.pivots).forEach(function (n) {
+    var p = D.piv.pivots[n], q = MAP.pos[n], sel = MAP.sel === n, hov = MAP.hover === n;
+    ctx.save();
+    if (sel || hov) { ctx.shadowColor = sel ? '#b9f23d' : '#ecf6ee'; ctx.shadowBlur = sel ? 26 : 14; }
+    for (var i = 0; i < 4; i++) {
+      var a0 = -Math.PI / 2 + i * Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(q.cx, q.cy); ctx.arc(q.cx, q.cy, q.r, a0, a0 + Math.PI / 2); ctx.closePath();
+      ctx.fillStyle = ramp(p.sectors[i].mean); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(4,16,10,.75)'; ctx.lineWidth = 1.5;
+    for (i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(q.cx, q.cy); ctx.lineTo(q.cx + Math.cos(-Math.PI / 2 + i * Math.PI / 2) * q.r, q.cy + Math.sin(-Math.PI / 2 + i * Math.PI / 2) * q.r); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(q.cx, q.cy, q.r, 0, TWO_PI);
+    ctx.lineWidth = sel ? 3.5 : 2; ctx.strokeStyle = sel ? '#ffffff' : p.split === 'test' ? '#ffb020' : p.split === 'val' ? '#22d3ee' : 'rgba(185,242,61,.55)';
+    if (p.split !== 'train') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(4,16,10,.82)'; ctx.beginPath(); ctx.arc(q.cx, q.cy, Math.max(9, q.r * 0.21), 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = '#ecf6ee'; ctx.font = '500 ' + Math.max(9, Math.round(q.r * 0.17)) + 'px "IBM Plex Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(shortName(n), q.cx, q.cy + 0.5);
+  });
+}
+function pickPivot(ev) {
+  var r = $('#map').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, best = null, bd = 1e9;
+  Object.keys(MAP.pos).forEach(function (n) { var q = MAP.pos[n], d = Math.hypot(x - q.cx, y - q.cy); if (d < q.r * 1.05 && d < bd) { bd = d; best = n; } });
+  return { name: best, x: x, y: y };
+}
+function renderLegend() {
+  $('#legend').innerHTML = CLASS_COL.map(function (c, i) { return '<span><i class="sw" style="background:' + c + '"></i>' + (i + 1) + ' ' + CLASS_NAME[i] + '</span>'; }).join('') +
+    '<span><i class="sw" style="border:2px solid var(--lime);background:none"></i>train</span><span><i class="sw" style="border:2px dashed var(--cyan);background:none"></i>validation</span><span><i class="sw" style="border:2px dashed var(--amber);background:none"></i>test-designated (previously accessed)</span>';
+}
+function renderPivotCard() {
+  var n = MAP.sel, p = D.piv.pivots[n], el = $('#pcard');
+  var meanAll = p.sectors.reduce(function (a, s) { return a + s.mean * s.area_ha; }, 0) / p.sectors.reduce(function (a, s) { return a + s.area_ha; }, 0);
+  var rows = p.sectors.map(function (s, i) {
+    return '<span style="color:' + SECT_COL[i] + '">S' + (i + 1) + '</span><div class="bar" title="class mix of sector ' + (i + 1) + '">' + s.frac.map(function (v, c) { return '<i style="width:' + (v * 100).toFixed(1) + '%;background:' + CLASS_COL[c] + '"></i>'; }).join('') + '</div><span>' + s.mean.toFixed(2) + '</span>';
+  }).join('');
+  el.innerHTML = '<div class="top"><h3>' + esc(pivLabel(n)) + '</h3><span class="badge ' + p.split + '">' + (p.split === 'test' ? 'test · previously accessed' : p.split) + '</span></div>' +
+    '<p class="muted" style="margin:6px 0 0;font-size:13px">Mean health class <b class="mono" style="color:var(--fg)">' + meanAll.toFixed(2) + '</b> of 6 · four irrigation sectors, class mix from the satellite polygons:</p>' +
+    '<div class="sectors">' + rows + '</div><button class="btn primary" id="load-sim">Run this pivot in the control room</button>';
+  $('#load-sim').onclick = function () { setPivot(n); document.getElementById('room').scrollIntoView(); };
+}
+function selectPivot(n) { MAP.sel = n; drawMap(); renderPivotCard(); }
+function setPivot(n) { selectPivot(n); $('#s-pivot').value = n; $('#r-pivot').value = n; resetSim(true); }
+function initMap() {
+  renderLegend(); var c = $('#map'), tip = $('#tip');
+  c.addEventListener('mousemove', function (e) {
+    var h = pickPivot(e); if (h.name !== MAP.hover) { MAP.hover = h.name; drawMap(); }
+    if (h.name) { var p = D.piv.pivots[h.name]; tip.style.display = 'block'; tip.textContent = pivLabel(h.name) + ' · ' + p.split; tip.style.left = Math.min(h.x + 14, c.clientWidth - 150) + 'px'; tip.style.top = (h.y + 14) + 'px'; } else tip.style.display = 'none';
+  });
+  c.addEventListener('mouseleave', function () { MAP.hover = null; tip.style.display = 'none'; drawMap(); });
+  c.addEventListener('click', function (e) { var h = pickPivot(e); if (h.name) selectPivot(h.name); });
+  c.addEventListener('keydown', function (e) {
+    var names = Object.keys(D.piv.pivots), i = names.indexOf(MAP.sel), d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
+    if (d) { e.preventDefault(); selectPivot(names[(i + d + names.length) % names.length]); }
+  });
+}
+
+/* ---------- charts ---------- */
+function lineChart(c, o) {
+  var f = fit(c), ctx = f.ctx, W = f.W, H = f.H, L = 58, R = 12, T = 10, B = 26; ctx.clearRect(0, 0, W, H);
+  var xmax = o.xmax || 720, lo = o.ymin, hi = o.ymax, i, s;
+  if (lo == null || hi == null) {
+    var mn = Infinity, mx = -Infinity;
+    o.series.forEach(function (se) { var n = se.n == null ? se.data.length : se.n; for (i = 0; i < n; i++) { var v = se.data[i]; if (v < mn) mn = v; if (v > mx) mx = v; } });
+    if (!isFinite(mn)) { mn = -1; mx = 0; } if (o.zero) { mx = Math.max(mx, 0); mn = Math.min(mn, 0); } if (mx - mn < 1e-9) { mx = mn + 1; }
+    var span = mx - mn; lo = lo == null ? mn - span * 0.04 : lo; hi = hi == null ? mx + span * 0.04 : hi;
+  }
+  function X(i) { return L + i / (xmax - 1) * (W - L - R); } function Y(v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); }
+  ctx.font = '11px "IBM Plex Mono",monospace'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+  for (i = 0; i <= 4; i++) { var v = lo + (hi - lo) * i / 4, y = Y(v); ctx.strokeStyle = 'rgba(147,173,159,.14)'; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke(); ctx.fillStyle = '#93ad9f'; ctx.textAlign = 'right'; ctx.fillText(o.yFmt ? o.yFmt(v) : v.toFixed(0), L - 8, y); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (var d = 0; d <= 30; d += 5) { var x = X(Math.min(d * 24, xmax - 1)); ctx.strokeStyle = 'rgba(147,173,159,.07)'; ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, H - B); ctx.stroke(); ctx.fillStyle = '#93ad9f'; ctx.fillText('d' + d, x, H - B + 7); }
+  (o.refs || []).forEach(function (r) { var y = Y(r.y); ctx.setLineDash([5, 4]); ctx.strokeStyle = r.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke(); ctx.setLineDash([]); });
+  o.series.forEach(function (se) {
+    var n = se.n == null ? se.data.length : se.n; if (n < 2) return;
+    ctx.beginPath(); for (i = 0; i < n; i++) { var px = X(i), py = Y(se.data[i]); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+    ctx.setLineDash(se.dash || []); ctx.strokeStyle = se.color; ctx.lineWidth = se.width || 2; ctx.lineJoin = 'round'; ctx.stroke(); ctx.setLineDash([]);
+    if (!se.noDot) { ctx.beginPath(); ctx.arc(X(n - 1), Y(se.data[n - 1]), 3.5, 0, TWO_PI); ctx.fillStyle = se.color; ctx.fill(); }
+  });
+}
+function legendHTML(items) { return items.map(function (it) { return '<span><i style="background:' + it.color + (it.dash ? ';opacity:.7' : '') + '"></i>' + esc(it.name) + '</span>'; }).join(''); }
+
+/* ---------- control room ---------- */
+function curCtrlId() { return $('#s-ctrl').value; }
+var MAN = { pump: 0, zone: -1, fert: false };
+function resetSim(warm) {
+  var pivot = $('#s-pivot').value, scen = $('#s-scen').value, seed = parseInt($('#s-seed').value, 10) || 0, id = curCtrlId();
+  S.env = newEnv(pivot, scen, seed); S.o = S.env.obs(); S.id = id; S.done = false; S.acc = 0;
+  S.policy = id === 'manual' ? null : ctrlById(id).make(seed);
+  S.hist = { rew: [], th: [[], [], [], []], tank: [] };
+  S.ghost = runFull(ctrlById('smart'), seed, pivot, scen).cum;
+  S.playing = false; $('#play').setAttribute('aria-pressed', 'false'); $('#play').textContent = 'Play'; $('#play').disabled = false;
+  $('#challenge').classList.remove('on'); $('#manual').classList.toggle('on', id === 'manual');
+  if (warm && id !== 'manual') for (var i = 0; i < 48; i++) stepSim();
+  S.dirty = true;
+}
+function stepSim() {
+  if (S.done) return;
+  var env = S.env, a = S.id === 'manual' ? SIM.A(MAN.pump, MAN.zone, MAN.fert) : S.policy(S.o, env), r = env.step(a);
+  S.o = r.obs; S.hist.rew.push(env.ret); S.hist.tank.push(env.tank / SIM.TANK_CAP); for (var i = 0; i < 4; i++) S.hist.th[i].push(env.theta[i]);
+  if (r.done) { S.done = true; S.playing = false; $('#play').setAttribute('aria-pressed', 'false'); $('#play').textContent = 'Season complete'; $('#play').disabled = true; if (S.id === 'manual') showChallenge(); }
+  S.dirty = true;
+}
+function kpiHTML() {
+  var env = S.env, st = env.stats, days = Math.max(env.t / 24, 1), day = Math.min(Math.floor(env.t / 24) + 1, 30), tot = SIM.metrics(env);
+  var k = [['Time', 'Day ' + day + ' · ' + pad2(env.t % 24) + ':00', ''], ['Reward', fmtN(env.ret), ''], ['Cost', fmtN(st.cost + st.fert_cost), ''],
+    ['Water stress / day', (st.wstress / days).toFixed(2), st.wstress / days > 0.5 ? 'warn' : ''], ['N stress / day', (st.nstress / days).toFixed(2), st.nstress / days > 3 ? 'warn' : ''], ['Pressure violations', String(st.viol), st.viol > 0 ? 'bad' : ''],
+    ['Grid import kWh', fmtN(st.grid_kwh), ''], ['Solar share', (tot.pv_share * 100).toFixed(0) + '%', ''], ['Yield index', tot.yield_index.toFixed(1), '']];
+  return k.map(function (x) { return '<div class="kpi ' + x[2] + '"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+}
+var STARS = []; for (var si = 0; si < 40; si++) STARS.push([(si * 97 % 100) / 100, (si * 53 % 60) / 100, 0.5 + (si % 3) * 0.4]);
+function drawStage() {
+  var c = $('#stage'), f = fit(c), ctx = f.ctx, W = f.W, H = f.H, env = S.env, hr = env.t % 24, day = Math.floor(env.t / 24), L = env.last;
+  var dl = Math.max(0, Math.sin(Math.PI * (hr - 6) / 12)), fs = Math.max(10, Math.min(13, W / 62));
+  var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix('#04090f', '#16435a', dl)); g.addColorStop(1, '#050d09'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (dl < 0.5) { ctx.fillStyle = 'rgba(236,246,238,' + (0.6 - dl) + ')'; STARS.forEach(function (s) { ctx.fillRect(s[0] * W, s[1] * H, s[2], s[2]); }); }
+  var cx = W * 0.35, cy = H * 0.55, R = Math.min(W * 0.29, H * 0.38), i;
+  ctx.beginPath(); ctx.arc(cx, cy, R + 10, 0, TWO_PI); ctx.fillStyle = 'rgba(185,242,61,.05)'; ctx.fill();
+  for (i = 0; i < 4; i++) {
+    var a0 = -Math.PI / 2 + i * Math.PI / 2, a1 = a0 + Math.PI / 2, can = env.canopy[i], th = env.theta[i], act = L && L.zone === i && L.supplied > 0;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = mix('#4a3524', '#3fbf55', Math.min(1, Math.pow(can, 0.6) * 1.25)); ctx.fill();
+    ctx.fillStyle = 'rgba(34,211,238,' + (0.04 + 0.4 * th) + ')'; ctx.fill();
+    ctx.lineWidth = th < 0.5 ? 3 : 1.5; ctx.strokeStyle = th < 0.5 ? '#ffb020' : 'rgba(4,16,10,.85)'; ctx.stroke();
+    var am = (a0 + a1) / 2, tx = cx + Math.cos(am) * R * 0.6, ty = cy + Math.sin(am) * R * 0.6;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.font = '700 ' + (fs + 2) + 'px "IBM Plex Mono",monospace'; ctx.fillText('S' + (i + 1), tx, ty - fs);
+    ctx.font = '500 ' + fs + 'px "IBM Plex Mono",monospace'; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillText('moist ' + Math.round(th * 100) + '%', tx, ty + 2); ctx.fillText('canopy ' + Math.round(can * 100) + '%', tx, ty + 2 + fs * 1.25);
+    if (act) {
+      var ang = a0 + ((S.phase * 0.8) % 1) * Math.PI / 2; ctx.strokeStyle = 'rgba(34,211,238,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
+      ctx.fillStyle = '#9ff0ff'; for (var d = 1; d <= 9; d++) { var rr = R * (d / 9.5), a = ang - 0.05 * ((d + Math.floor(S.phase * 6)) % 3); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.2, 0, TWO_PI); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(cx, cy, R + 4, a0, a1); ctx.strokeStyle = L.dosed ? '#b9f23d' : 'rgba(34,211,238,.8)'; ctx.lineWidth = 5; ctx.stroke();
+    }
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, TWO_PI); ctx.fillStyle = '#ecf6ee'; ctx.fill();
+  /* gauges */
+  var gx = W * 0.69, gw = W - gx - 16, gy = H * 0.09, gap = (H * 0.66) / 4.2, pm = L ? L.pm : 0;
+  function gauge(k, label, val, frac, col, bad) {
+    var y = gy + k * gap; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = '500 ' + (fs - 1) + 'px "IBM Plex Mono",monospace'; ctx.fillStyle = '#93ad9f'; ctx.fillText(label.toUpperCase(), gx, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = bad ? '#ff4d5e' : '#ecf6ee'; ctx.fillText(val, gx + gw, y);
+    ctx.fillStyle = '#11251b'; ctx.fillRect(gx, y + 6, gw, 10); ctx.fillStyle = bad ? '#ff4d5e' : col; ctx.fillRect(gx, y + 6, Math.max(2, gw * Math.max(0, Math.min(1, frac))), 10);
+  }
+  var pvNow = L ? L.pv : SIM.PV_KW * env.pvFrac(env.t), price = SIM.touPrice(hr, env.price_mult), tf = env.tank / SIM.TANK_CAP;
+  gauge(0, 'Tank', Math.round(env.tank) + ' m³', tf, '#22d3ee', tf < 0.15); gauge(1, 'Battery', Math.round(env.soc * 100) + '%', env.soc, '#b9f23d');
+  gauge(2, 'Solar', pvNow.toFixed(0) + ' kW', pvNow / SIM.PV_KW, '#ffb020'); gauge(3, 'Grid price', '×' + price.toFixed(1), price / 5, price >= 2.5 ? '#ff4d5e' : '#8da0b3');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ecf6ee'; ctx.font = '500 ' + fs + 'px "IBM Plex Mono",monospace'; ctx.fillText('Pump: ' + ['off', 'low', 'high'][pm] + (L && L.inflow > 0 ? ' · +' + Math.round(L.inflow) + ' m³/h' : ''), gx, gy + 4 * gap - 4);
+  /* chips */
+  ctx.textAlign = 'left'; ctx.font = '500 ' + fs + 'px "IBM Plex Mono",monospace'; ctx.fillStyle = '#ecf6ee'; ctx.fillText('DAY ' + Math.min(day + 1, 30) + ' · ' + pad2(hr) + ':00', 14, 22);
+  ctx.fillStyle = env.sat_age > 96 ? '#ffb020' : '#b9f23d'; ctx.fillText('satellite reading age ' + env.sat_age + ' h', 14, 22 + fs * 1.4);
+  /* satellite pass timeline */
+  var ty2 = H - 20, x0 = 16, x1 = W - 16; ctx.fillStyle = '#11251b'; ctx.fillRect(x0, ty2, x1 - x0, 5);
+  ctx.fillStyle = '#2b4a3a'; ctx.fillRect(x0, ty2, (x1 - x0) * Math.min(env.t / env.T, 1), 5);
+  SIM.PASS_DAYS.forEach(function (pd, k) {
+    var px = x0 + (x1 - x0) * (pd + 11 / 24) / 30, past = env.t > pd * 24 + SIM.PASS_HOUR, ok = past && env.pass_u[k] < env.p_clear;
+    ctx.beginPath(); ctx.arc(px, ty2 + 2.5, 5, 0, TWO_PI); ctx.fillStyle = !past ? '#0c1a13' : ok ? '#b9f23d' : '#5c6b73'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = !past ? '#93ad9f' : 'transparent'; ctx.stroke();
+  });
+  ctx.fillStyle = '#93ad9f'; ctx.font = '500 ' + (fs - 1) + 'px "IBM Plex Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText('SATELLITE PASSES: green = clear reading, grey = blocked by cloud or outage', x0, ty2 - 7);
+}
+function drawCharts() {
+  var n = S.hist.rew.length, ct = S.id === 'manual' ? { name: 'You', color: '#ffffff' } : ctrlById(S.id);
+  var series = [{ data: S.ghost, n: S.ghost.length, color: '#22d3ee', dash: [6, 5], width: 1.5, noDot: true }, { data: S.hist.rew, n: n, color: ct.color, width: 2.4 }];
+  lineChart($('#ch-reward'), { series: series, zero: true, yFmt: function (v) { return fmtK(v); } });
+  $('#lg-reward').innerHTML = legendHTML([{ name: ct.name, color: ct.color }, { name: 'Smart rule, same weather (full season)', color: '#22d3ee', dash: 1 }]);
+  var ser = S.hist.th.map(function (d, i) { return { data: d, n: d.length, color: SECT_COL[i], width: 1.8, noDot: true }; });
+  ser.push({ data: S.hist.tank, n: n, color: '#ecf6ee', dash: [3, 3], width: 1.5, noDot: true });
+  lineChart($('#ch-moist'), { series: ser, ymin: 0, ymax: 1, yFmt: function (v) { return Math.round(v * 100) + '%'; }, refs: [{ y: 0.5, color: '#ffb020' }] });
+  $('#lg-moist').innerHTML = legendHTML(SECT_COL.map(function (c, i) { return { name: 'S' + (i + 1), color: c }; }).concat([{ name: 'Tank level', color: '#ecf6ee', dash: 1 }, { name: 'Stress below 50%', color: '#ffb020', dash: 1 }]));
+}
+function rowsFor(seed, pivot, scen, extra) {
+  var rows = CTRL.map(function (c) { var r = runFull(c, seed, pivot, scen); return { id: c.id, name: c.name, color: c.color, cum: r.cum, m: r.m }; });
+  if (extra) rows.push(extra); return rows;
+}
+function tableHTML(rows) {
+  var sm = null; rows.forEach(function (r) { if (r.id === 'smart') sm = r.m.reward; });
+  var sorted = rows.slice().sort(function (a, b) { return b.m.reward - a.m.reward; });
+  var h = '<thead><tr><th>#  Controller</th><th>Reward</th><th>vs smart rule</th><th>Cost</th><th>Water stress/day</th><th>N stress/day</th><th>Violations</th><th>Water m³</th><th>Yield index</th></tr></thead><tbody>';
+  sorted.forEach(function (r, i) {
+    var m = r.m, d = sm == null ? '' : (r.id === 'smart' ? '–' : (m.reward - sm >= 0 ? '+' : '−') + fmtN(Math.abs(m.reward - sm)));
+    h += '<tr class="' + (i === 0 ? 'best' : '') + '"><td><i class="dot" style="background:' + r.color + '"></i>' + (i + 1) + '  ' + esc(r.name) + '</td><td>' + fmtN(m.reward) + '</td><td>' + d + '</td><td>' + fmtN(m.cost) + '</td><td>' + m.wstress.toFixed(2) + '</td><td>' + m.nstress.toFixed(2) + '</td><td>' + m.viol + '</td><td>' + fmtN(m.water_m3) + '</td><td>' + m.yield_index.toFixed(1) + '</td></tr>';
+  });
+  return h + '</tbody>';
+}
+function showChallenge() {
+  var env = S.env, you = { id: 'you', name: 'You (manual)', color: '#ffffff', m: SIM.metrics(env) };
+  var seed = parseInt($('#s-seed').value, 10) || 0, rows = rowsFor(seed, $('#s-pivot').value, $('#s-scen').value, you), sorted = rows.slice().sort(function (a, b) { return b.m.reward - a.m.reward; });
+  var rank = sorted.findIndex(function (r) { return r.id === 'you'; }) + 1, beat = rows.length - rank;
+  var el = $('#challenge'); el.classList.add('on');
+  el.innerHTML = '<div class="eyebrow">Season complete</div><h3 style="margin:8px 0 6px;font-size:20px">You ranked ' + rank + ' of ' + rows.length + '</h3><p class="muted" style="margin:0 0 12px">You beat ' + beat + ' of the 6 controllers on the same weather. Change the seed or scenario and try again.</p><div class="scroll"><table>' + tableHTML(rows) + '</table></div>';
+  el.scrollIntoView({ block: 'nearest' });
+}
+function initRoom() {
+  var pv = Object.keys(D.piv.pivots).map(function (n) { return '<option value="' + n + '">' + pivLabel(n) + ' · ' + D.piv.pivots[n].split + '</option>'; }).join('');
+  $('#s-pivot').innerHTML = pv; $('#r-pivot').innerHTML = pv;
+  var sc = SCEN.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join(''); $('#s-scen').innerHTML = sc; $('#r-scen').innerHTML = sc;
+  $('#s-ctrl').innerHTML = '<option value="manual">You (manual)</option>' + CTRL.map(function (c) { return '<option value="' + c.id + '">' + c.name + '</option>'; }).join('');
+  $('#s-ctrl').value = 'smart'; $('#s-pivot').value = MAP.sel; $('#r-pivot').value = MAP.sel; $('#s-scen').value = 'normal'; $('#r-scen').value = 'heatwave';
+  ['#s-pivot', '#s-scen', '#s-ctrl', '#s-seed'].forEach(function (id) { $(id).addEventListener('change', function () { if (id === '#s-pivot') selectPivot($('#s-pivot').value); resetSim(true); }); });
+  $('#play').onclick = function () { if (S.done) return; S.playing = !S.playing; this.setAttribute('aria-pressed', String(S.playing)); this.textContent = S.playing ? 'Pause' : 'Play'; };
+  $('#step').onclick = function () { stepSim(); }; $('#day').onclick = function () { for (var i = 0; i < 24; i++) stepSim(); }; $('#reset').onclick = function () { resetSim(true); };
+  $('#speed').addEventListener('input', function () { S.speed = SPEEDS[parseInt(this.value, 10)]; $('#speedv').textContent = S.speed + ' h/s'; }); S.speed = SPEEDS[1]; $('#speedv').textContent = S.speed + ' h/s';
+  function seg(id, key, parse) { $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; MAN[key] = parse(b.dataset.v); Array.prototype.forEach.call($(id).children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }); }
+  seg('#m-pump', 'pump', Number); seg('#m-zone', 'zone', Number);
+  $('#m-fert').onclick = function () { MAN.fert = !MAN.fert; this.setAttribute('aria-pressed', String(MAN.fert)); };
+  S.phase = 0; resetSim(true);
+}
+
+/* ---------- race ---------- */
+var RACE = { rows: null, p: 0, t0: 0, raf: 0 };
+function drawRace() {
+  if (!RACE.rows) return;
+  lineChart($('#ch-race'), { series: RACE.rows.map(function (r) { return { data: r.cum, n: Math.max(2, Math.floor(RACE.p)), color: r.color, width: 2.2 }; }), zero: true, yFmt: fmtK });
+}
+function runRace() {
+  var seed = parseInt($('#r-seed').value, 10) || 0; cancelAnimationFrame(RACE.raf);
+  RACE.rows = rowsFor(seed, $('#r-pivot').value, $('#r-scen').value); RACE.p = 2; RACE.t0 = 0; $('#race-table').innerHTML = '';
+  $('#lg-race').innerHTML = legendHTML(CTRL);
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(ts) {
+    if (!RACE.t0) RACE.t0 = ts; RACE.p = reduce ? 720 : Math.min(720, 2 + (ts - RACE.t0) / 5500 * 718); drawRace();
+    if (RACE.p < 720) RACE.raf = requestAnimationFrame(frame); else $('#race-table').innerHTML = tableHTML(RACE.rows);
+  }
+  RACE.raf = requestAnimationFrame(frame);
+}
+
+/* ---------- results ---------- */
+var RES = { 'fixed': ['Fixed schedule', '#8da0b3'], 'threshold': ['Moisture threshold', '#ffb020'], 'smart': ['Smart rule', '#22d3ee'], 'random': ['Random', '#5c6b73'],
+  'q_plain_A': ['Q-learning · design A', '#c084fc'], 'q_plain_B': ['Q-learning · design B', '#c084fc'], 'q_plain_C': ['Q-learning · design C', '#c084fc'],
+  'q_double_A': ['Double Q · design A', '#a66ef0'], 'q_double_B': ['Double Q · design B', '#a66ef0'], 'q_double_C': ['Double Q · design C', '#a66ef0'], 'q_plain_M_macro': ['Q-learning + macro (15 actions)', '#9b59b6'],
+  'dqn_dqn': ['DQN · vanilla', '#ff5c8a'], 'dqn_double': ['DQN · Double', '#ff5c8a'], 'dqn_dueling': ['DQN · Dueling (deployed)', '#ff5c8a'], 'dqn_per': ['DQN · prioritized replay', '#ff5c8a'], 'dqn_all': ['DQN · Double + Dueling + PER', '#ff5c8a'],
+  'reinforce_original': ['REINFORCE · original', '#b9f23d'], 'reinforce_lab': ['REINFORCE · lab-improved', '#b9f23d'], 'reinforce_extended': ['REINFORCE · learned baseline', '#b9f23d'], 'reinforce_extendedF': ['REINFORCE · extendedF (deployed)', '#b9f23d'] };
+function renderResults() {
+  var rows = D.results.rows.filter(function (r) { return RES[r.variant]; }).sort(function (a, b) { return b.reward - a.reward; });
+  var lo = Math.log10(10000), hi = Math.log10(400000);
+  $('#res-bars').innerHTML = rows.map(function (r) {
+    var w = Math.max(0.03, Math.min(1, (Math.log10(Math.abs(r.reward)) - lo) / (hi - lo))), c = RES[r.variant][1];
+    return '<div>' + esc(RES[r.variant][0]) + '</div><div class="rbar" role="img" aria-label="' + esc(RES[r.variant][0]) + ' mean reward ' + fmtK(r.reward) + '"><i style="width:' + (w * 100).toFixed(1) + '%;background:' + c + '"></i></div><div class="mono" style="text-align:right">' + fmtK(r.reward) + '</div>';
+  }).join('');
+  var h = '<thead><tr><th>Controller</th><th>Reward</th><th>Cost</th><th>Grid kWh</th><th>Solar share</th><th>Water stress/day</th><th>N stress/day</th><th>Water demand met</th><th>Violations</th><th>Water saved vs fixed</th></tr></thead><tbody>';
+  rows.forEach(function (r, i) { h += '<tr class="' + (i === 0 ? 'best' : '') + '"><td><i class="dot" style="background:' + RES[r.variant][1] + '"></i>' + esc(RES[r.variant][0]) + '</td><td>' + fmtN(r.reward) + '</td><td>' + fmtN(r.cost) + '</td><td>' + fmtN(r.grid_kwh) + '</td><td>' + Math.round(r.pv_share * 100) + '%</td><td>' + r.wstress.toFixed(2) + '</td><td>' + r.nstress.toFixed(2) + '</td><td>' + Math.round(r.wds * 100) + '%</td><td>' + r.viol.toFixed(1) + '</td><td>' + (r.variant === 'fixed' ? '–' : r.water_saving.toFixed(0) + '%') + '</td></tr>'; });
+  $('#res-table').innerHTML = h + '</tbody>';
+  var sc = SCEN.map(function (s) { return s[0]; }), best = {}, worst = {};
+  sc.forEach(function (s) { var v = rows.map(function (r) { return r.per_scenario[s]; }); best[s] = Math.max.apply(null, v); worst[s] = Math.min.apply(null, v); });
+  h = '<thead><tr><th>Controller</th>' + SCEN.map(function (s) { return '<th>' + s[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
+  rows.forEach(function (r) {
+    h += '<tr><td><i class="dot" style="background:' + RES[r.variant][1] + '"></i>' + esc(RES[r.variant][0]) + '</td>' + sc.map(function (s) {
+      var v = r.per_scenario[s], f = (Math.log10(Math.abs(v)) - Math.log10(Math.abs(best[s]))) / (Math.log10(Math.abs(worst[s])) - Math.log10(Math.abs(best[s])));
+      return '<td style="background:' + mix('#137a4a', '#6b2a24', Math.max(0, Math.min(1, f))) + ';color:#fff">' + fmtK(v) + '</td>';
+    }).join('') + '</tr>';
+  });
+  $('#res-heat').innerHTML = h + '</tbody>';
+}
+
+/* ---------- boot ---------- */
+function loop(ts) {
+  var dt = Math.min(0.1, (ts - (S.last || ts)) / 1000); S.last = ts; S.phase += dt;
+  if (S.playing && !S.done) { S.acc += dt * S.speed; var n = Math.min(Math.floor(S.acc), 48); S.acc -= Math.floor(S.acc); for (var i = 0; i < n; i++) stepSim(); }
+  drawStage();
+  if (S.dirty && ts - (S.lastChart || 0) > 100) { S.lastChart = ts; S.dirty = false; $('#kpis').innerHTML = kpiHTML(); drawCharts(); }
+  requestAnimationFrame(loop);
+}
+function boot(arr) {
+  D.piv = arr[0]; D.agents = arr[1]; D.results = arr[2];
+  SIM.loadPivots(D.piv.pivot_zones.pivots); buildCtrl();
+  MAP.sel = 'Pivot_19'; initMap(); drawMap(); renderPivotCard();
+  initRoom(); renderResults(); $('#lg-race').innerHTML = legendHTML(CTRL); runRace();
+  $('#r-run').onclick = runRace;
+  $('#r-seed').addEventListener('change', runRace); $('#r-pivot').addEventListener('change', runRace); $('#r-scen').addEventListener('change', runRace);
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { drawMap(); drawRace(); S.dirty = true; }, 80); });
+  requestAnimationFrame(loop);
+}
+Promise.all(['pivots.json', 'agents.json', 'results.json'].map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }))
+  .then(boot).catch(function (e) { $('#fatal').innerHTML = '<div class="err">The site data could not be loaded (' + esc(e.message) + '). Reload the page.</div>'; });
+})();
+
+</script>
+
+</body></html>

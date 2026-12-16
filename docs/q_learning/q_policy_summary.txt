@@ -1,0 +1,12 @@
+Best 27-action variant: q_plain_A (seed 2), design=A, shape=(2560, 27)
+Top greedy action IDs:
+0     2053
+1       52
+2       50
+9       47
+3       41
+4       35
+11      34
+12      33
+13      33
+10      26

@@ -1,0 +1,16 @@
+{
+  "env_version": 3,
+  "crop": {"name": "wheat (assumption - confirm with data owner)", "kc_max": 1.15},
+  "canopy_by_class": {"1": [0.02, 0.05], "2": [0.05, 0.15], "3": [0.15, 0.30], "4": [0.30, 0.50], "5": [0.50, 0.70], "6": [0.70, 0.90]},
+  "splits": {
+    "train": ["Pivot_01", "Pivot_04", "Pivot_05", "Pivot_11", "Pivot_12_A", "Pivot_12_B", "Pivot_13", "Pivot_16", "Pivot_22"],
+    "val":   ["Pivot_08", "Pivot_10", "Pivot_19"],
+    "test":  ["Pivot_06", "Pivot_09", "Pivot_21"]
+  },
+  "scenarios": ["normal", "heatwave", "cloudy", "pumpfail", "satout", "price2x"],
+  "train_mix": {"normal": 0.35, "heatwave": 0.15, "cloudy": 0.15, "pumpfail": 0.10, "satout": 0.15, "price2x": 0.10},
+  "weather_seeds": {"val": [700, 709], "test": [1000, 1019], "train_base": 100000},
+  "train_episodes": 5000,
+  "train_seeds": [0, 1, 2, 3, 4],
+  "reward_scale": 100.0
+}

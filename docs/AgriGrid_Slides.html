@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriGrid: DQN Ablation &amp; Evaluation Slides</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --slide-bg: #ffffff;
+    --ink: #1e293b;
+    --muted: #475569;
+    --accent: #15803d;
+    --accent-soft: #dcfce7;
+    --blue: #1d4ed8;
+    --orange: #c2410c;
+    --red: #b91c1c;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .deck {
+    width: 100%;
+    max-width: 1120px;
+    aspect-ratio: 16 / 9;
+    position: relative;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    background: var(--slide-bg);
+    border-radius: 14px;
+    padding: 36px 46px 46px 46px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+  .slide.active { display: flex; }
+  .slide.title-slide {
+    background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+    color: #f8fafc;
+    justify-content: center;
+  }
+  .slide-head {
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .slide-head h2 {
+    margin: 0;
+    font-size: 25px;
+    color: #064e3b;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1.48;
+  }
+  .slide-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    margin-top: 10px;
+  }
+  .title-slide .slide-foot { border-color: rgba(255,255,255,0.18); color: #94a3b8; position: absolute; bottom: 20px; left: 46px; right: 46px; }
+  .title-slide h1 { font-size: 40px; margin: 10px 0 14px 0; line-height: 1.15; }
+  .title-slide p { font-size: 19px; color: #cbd5e1; max-width: 820px; }
+  .title-pills { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); padding: 8px 14px; border-radius: 8px; font-size: 14px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .cols-60-40 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: center; }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .card.green { background: #f0fdf4; border-color: #bbf7d0; border-left: 4px solid var(--accent); }
+  .card.warn  { background: #fff7ed; border-color: #fed7aa; border-left: 4px solid var(--orange); }
+  .card.blue  { background: #eff6ff; border-color: #bfdbfe; border-left: 4px solid var(--blue); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+  .kpi { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; text-align: center; }
+  .kpi .big { font-size: 26px; font-weight: 800; color: #064e3b; }
+  .kpi .sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin-bottom: 7px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  tr.hl { background: #dcfce7; font-weight: 700; }
+  code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    color: #e2e8f0;
+    font-size: 14px;
+  }
+  .controls button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 7px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .controls button:hover { background: #334155; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .controls { display: none; }
+    .deck { max-width: 100%; aspect-ratio: auto; }
+    .slide { display: flex !important; page-break-after: always; box-shadow: none; border: 1px solid #cbd5e1; height: 95vh; margin-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <!-- Slide 1 -->
+  <section class="slide title-slide active">
+    <span class="tag" style="align-self:flex-start;background:rgba(34,197,94,0.2);color:#86efac;">AgriGrid RL Term Project</span>
+    <h1>Deep Q-Network Ablation &amp; Statistical Evaluation</h1>
+    <p>Satellite-Guided Solar Irrigation &amp; Fertigation on <code>FarmEnv v3</code> (Wadi El Natrun Centre Pivot Simulation)</p>
+    <div class="title-pills">
+      <div class="pill">5 DQN Variants &times; 5 Seeds = <strong>25 Runs (90M Steps)</strong></div>
+      <div class="pill"><strong>5,220</strong> Paired Validation Episodes</div>
+      <div class="pill"><strong>58%&ndash;83%</strong> Cost Reduction vs Heuristic Baselines</div>
+    </div>
+    <div class="slide-foot">
+      <span>AgriGrid &bull; DQN, Sweeps, Stats &amp; Evaluation</span>
+      <span>Slide 1 / 12 &bull; Use &larr; / &rarr; keys</span>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Real Satellite Snapshot &amp; Pivot Splits</h2><span class="tag">Data &amp; Assumptions</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="card green">
+          <strong>Tayseer GeoJSON Input (<code>data/pivot_zones.json</code>)</strong>
+          <ul>
+            <li>Processed via <code>data/prep_geo.py</code> from <strong>1&ndash;27 Nov 2026</strong> health-zone snapshot (6 Health Codes: 1=Bare soil .. 6=Very good).</li>
+            <li>15 Wadi El Natrun centre pivots: <code>radius = 300 m</code>, <code>28.27 ha</code> (<code>67.3 feddan</code>), 4 sectors &times; <code>16.8 feddan</code>.</li>
+            <li>Sets <em>initial</em> sector canopy &amp; disjoint spatial splits only.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>Disjoint Evaluation Splits &amp; Assumptions</strong>
+          <ul>
+            <li><strong>Train (9):</strong> <code>01, 04, 05, 11, 12_A, 12_B, 13, 16, 22</code></li>
+            <li><strong>Validation (3, seeds 700&ndash;709):</strong> <code>Pivot_08</code> (bare), <code>Pivot_10</code> (sparse), <code>Pivot_19</code> (highest canopy)</li>
+            <li><strong>Test (3, frozen until Wed 9/12):</strong> <code>06, 09, 21</code></li>
+            <li><strong>Assumptions:</strong> Wheat (<code>Kc_max=1.15</code>), sandy soil (<code>TAW=60 mm</code>), FAO-56-style model; simulation results, not field trials.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; FarmEnv v3</span><span>Slide 2 / 12</span></div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide">
+    <div class="slide-head"><h2>FarmEnv v3: MDP &amp; Microgrid Economics</h2><span class="tag">Environment</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div>
+          <ul>
+            <li><strong>Horizon:</strong> 30 days at 1-hour steps (<code>720</code> steps/episode).</li>
+            <li><strong>Observation (<code>20-D</code>):</strong> <code>sin/cos(h)</code>, <code>tank/1500</code>, <code>4&times;theta</code> (hourly), <code>4&times;ndvi_obs</code> &amp; <code>4&times;ci_obs</code> (5-day satellite pass), <code>sat_age/240</code>, <code>pv_frac</code>, <code>price/2.5</code>, <code>soc</code>, <code>temp</code>.</li>
+            <li><strong>Action (<code>Discrete(27)</code>):</strong> <code>pump &isin; {off, 150, 400 m&sup3;/h}</code> &times; <code>{none, irr 1..4, irr+N 1..4}</code>.</li>
+            <li><strong>Microgrid:</strong> 120 kW PV, 200 kWh battery (92% eff.), 1,500 m&sup3; tank (15% min pressure), TOU tariff <code>1.0 / 1.5 / 2.5 EGP/kWh</code>, N dose <code>200 EGP</code>.</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <strong>Hourly Reward &amp; Observability Asymmetry</strong>
+          <p style="font-size:14.5px;"><code>r = &minus;(cost + fcost + 600&middot;wstress + 250&middot;nstress + 150&middot;viol + 0.3&middot;waste_m3)</code></p>
+          <ul>
+            <li><strong>Hourly Feedback:</strong> Soil moisture <code>theta</code>, tank, PV, battery SoC, TOU price.</li>
+            <li><strong>5-Day Delayed Feedback:</strong> Chlorophyll <code>ci_obs</code> updates only on days <code>3, 8, 13, 18, 23, 28</code> at 11:00 (or never in <code>satout</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; FarmEnv v3</span><span>Slide 3 / 12</span></div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide">
+    <div class="slide-head"><h2>DQN Variants &amp; Engineering Optimizations</h2><span class="tag">Architecture</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="card">
+          <strong>5 Ablation Variants (<code>algos/dqn/train_dqn.py</code>)</strong>
+          <ul>
+            <li><strong>Shared MLP:</strong> <code>20 &rarr; 128 &rarr; 128 &rarr; 27</code> (ReLU), Adam, Huber loss, grad clip 10, buffer 100k, batch 64, <code>&gamma;=0.99</code>.</li>
+            <li><code>dqn</code>: Vanilla DQN + target net + uniform replay.</li>
+            <li><code>double</code>: Decoupled action selection vs target evaluation.</li>
+            <li><code>dueling</code>: <code>Q = V(s) + A(s,a) &minus; mean(A)</code>.</li>
+            <li><code>per</code>: Proportional PER (<code>&alpha;=0.6, &beta;: 0.4&rarr;1.0</code>).</li>
+            <li><code>all</code>: Double + Dueling + PER combined.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <strong>Exact CPU Speedups (100% PyTorch-Equivalent)</strong>
+          <ul>
+            <li><strong>NumPy <code>greedy()</code>:</strong> Synced float32 weights eliminate per-step PyTorch dispatch overhead (<code>argmax(A)</code> for Dueling).</li>
+            <li><strong>Vectorized Binary <code>SumTree</code>:</strong> Replaced <code>O(N)</code> <code>np.cumsum</code> with <code>O(log N)</code> prefix lookup &amp; batch <code>set_batch</code>.</li>
+            <li><strong>Impact:</strong> Reduced 100-ep <code>all</code> runtime from <strong>~81s &rarr; 59s</strong>, enabling 25 full 5,000-ep runs in parallel.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; Engineering</span><span>Slide 4 / 12</span></div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Hyperparameter Sweep &amp; Greedy-Collapse Diagnosis</h2><span class="tag">Tuning</span></div>
+    <div class="slide-body">
+      <div class="card warn" style="margin-bottom:14px;">
+        <strong>Root Cause Found in Starter Runs:</strong> With <code>eps_end = 0.05</code> (~36 random steps/episode), the agent relied on accidental random fertigations during training and executed <strong>0 greedy fertigations</strong> during validation!
+      </div>
+      <table>
+        <thead><tr><th>Sweep Stage</th><th>Configuration</th><th>Val Reward (180 eps)</th><th>Key Observation</th></tr></thead>
+        <tbody>
+          <tr><td>Starter</td><td><code>dqn_all_s0</code> (eps_end=0.05)</td><td>&minus;32,266</td><td>High N-stress (3.07), 0 greedy fertigations</td></tr>
+          <tr><td>Sweep 1 (1,500 ep)</td><td><code>lr=1e-3, target=500</code></td><td>&minus;27,530.8</td><td>High violations (4.83)</td></tr>
+          <tr><td>Sweep 1 (1,500 ep)</td><td><code>lr=3e-4, target=500</code></td><td>&minus;29,820.4</td><td>Near-zero violations (0.07), PV 0.71</td></tr>
+          <tr class="hl"><td>Sweep 2 (1,000 ep)</td><td><code>all, lr=3e-4, t=500, eps_end=0.005</code></td><td>&minus;27,395.4</td><td>Forces greedy fertigation learning (<code>eps_frac=0.6</code>)</td></tr>
+          <tr><td>Sweep 2 (1,000 ep)</td><td><code>all, lr=3e-4, t=500, &gamma;=0.995</code></td><td>&minus;33,873.4</td><td>Higher <code>&gamma;</code> destabilized Q-targets (<code>wstress=0.51</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>Final Config: lr=3e-4, target_every=500, eps_end=0.005, eps_frac=0.6, gamma=0.99</span><span>Slide 5 / 12</span></div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Validation Benchmark (5 Seeds &times; 180 Paired Episodes)</h2><span class="tag">Results</span></div>
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr><th>Controller</th><th>Reward (&plusmn; SD)</th><th>Cost (EGP)</th><th>Grid (kWh)</th><th>PV Share</th><th>WStress</th><th>NStress</th><th>WDS</th><th>Water Saving</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>smart</strong> (baseline)</td><td>&minus;13,998.1</td><td>7,343</td><td>3,209</td><td>54%</td><td>0.00</td><td>0.89</td><td>1.00</td><td>53.7%</td></tr>
+          <tr><td><strong>threshold</strong> (baseline)</td><td>&minus;18,225.5</td><td>10,839</td><td>3,728</td><td>58%</td><td>0.00</td><td>0.98</td><td>1.00</td><td>56.1%</td></tr>
+          <tr class="hl"><td><strong>dqn_dueling</strong></td><td>&minus;24,300.1 &plusmn; 1,740</td><td>3,081</td><td>1,291</td><td>72%</td><td>0.04</td><td>2.70</td><td>0.97</td><td>52.2%</td></tr>
+          <tr><td><strong>dqn_dqn</strong></td><td>&minus;24,455.4 &plusmn; 834</td><td>2,259</td><td>1,273</td><td>73%</td><td>0.03</td><td>2.89</td><td>0.97</td><td>54.2%</td></tr>
+          <tr><td><strong>dqn_double</strong></td><td>&minus;24,877.7 &plusmn; 1,387</td><td>1,894</td><td>1,132</td><td>74%</td><td>0.06</td><td>2.90</td><td>0.96</td><td>54.0%</td></tr>
+          <tr><td><strong>dqn_all</strong></td><td>&minus;25,934.8 &plusmn; <strong>514</strong></td><td>2,430</td><td>1,308</td><td>75%</td><td>0.08</td><td>2.92</td><td>0.94</td><td><strong>55.0%</strong></td></tr>
+          <tr><td><strong>dqn_per</strong></td><td>&minus;26,074.4 &plusmn; 1,239</td><td><strong>1,843</strong></td><td><strong>1,107</strong></td><td><strong>77%</strong></td><td>0.07</td><td>3.05</td><td>0.95</td><td>54.8%</td></tr>
+          <tr><td>fixed (baseline)</td><td>&minus;129,256.8</td><td>33,211</td><td>15,211</td><td>52%</td><td>0.15</td><td>10.49</td><td>0.96</td><td>0.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; Validation Split (Pivot_08, Pivot_10, Pivot_19)</span><span>Slide 6 / 12</span></div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide">
+    <div class="slide-head"><h2>DQN Component Ablation (5 Seeds Each)</h2><span class="tag">Ablation</span></div>
+    <div class="slide-body">
+      <div class="cols-60-40">
+        <div><svg id="sl-ablation" viewBox="0 0 520 310" width="100%"></svg></div>
+        <div>
+          <div class="card green" style="margin-bottom:10px;">
+            <strong><code>dqn_dueling</code> vs <code>dqn_dqn</code>: Statistically Tied</strong><br>
+            <code>dqn_dueling</code> (&minus;24,300 &plusmn; 1,740; best seed <code>s3=&minus;21,552</code>) vs <code>dqn_dqn</code> (&minus;24,455 &plusmn; 834): gap is only <strong>+155</strong> (&lt; seed noise; paired 95% CI <code>[&minus;320, +635]</code>).
+          </div>
+          <div class="card" style="margin-bottom:10px;">
+            <strong><code>dqn_all</code> Most Consistent</strong><br>
+            Lowest seed SD (<strong>&plusmn;514.4</strong>; all 5 seeds within <code>&minus;25.0k..&minus;26.3k</code>).
+          </div>
+          <div class="card blue">
+            <strong><code>dqn_per</code> Minimizes Grid Cost</strong><br>
+            Lowest cost (<strong>1,843 EGP</strong>) &amp; highest PV share (<strong>77%</strong>), as high-TD energy spikes dominate prioritized replay.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; 5 Seeds per Variant</span><span>Slide 7 / 12</span></div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Solar Microgrid &amp; Water Efficiency Wins</h2><span class="tag">Key Gains</span></div>
+    <div class="slide-body">
+      <div class="kpis">
+        <div class="kpi"><div class="big">1,843&ndash;3,081</div><div class="sub">EGP Cost vs 7,343 Smart &amp; 10,839 Threshold</div></div>
+        <div class="kpi"><div class="big">60%&ndash;70%</div><div class="sub">Grid kWh Reduction vs Baselines</div></div>
+        <div class="kpi"><div class="big">72%&ndash;77%</div><div class="sub">Solar PV Share (vs 54%&ndash;58%)</div></div>
+        <div class="kpi"><div class="big">94%&ndash;97%</div><div class="sub">Water Demand Satisfaction (WDS)</div></div>
+      </div>
+      <div class="card green">
+        <strong>Why DQN Excels Here:</strong>
+        <ul>
+          <li>All electrical &amp; hydraulic signals (<code>pv_frac</code>, battery <code>soc</code>, <code>TOU_price</code>, <code>tank</code>, <code>theta</code>) update <strong>every hour</strong>.</li>
+          <li>DQN learns to pump into the 1,500 m&sup3; tank during peak solar / off-peak TOU windows, avoiding evening <code>2.5 EGP/kWh</code> grid tariffs while keeping water stress near zero (<code>0.03&ndash;0.08</code>) and saving <strong>52.2%&ndash;55.0%</strong> water vs <code>fixed</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; Energy &amp; Hydraulics</span><span>Slide 8 / 12</span></div>
+  </section>
+
+  <!-- Slide 9 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Diagnostic Breakthrough: Penalty Decomposition</h2><span class="tag">Root Cause</span></div>
+    <div class="slide-body">
+      <div class="cols-60-40">
+        <div><svg id="sl-decomp" viewBox="0 0 540 310" width="100%"></svg></div>
+        <div class="card warn">
+          <strong>The Single Bottleneck</strong>
+          <ul>
+            <li>DQN cuts operating cost by <strong>4,262&ndash;5,500 EGP</strong> vs <code>smart</code>!</li>
+            <li>Yet <strong>83.2%&ndash;88.6%</strong> of DQN's entire penalty comes from <strong>N-stress</strong> (<code>20,222&ndash;22,843</code> vs <code>6,655</code> for <code>smart</code>).</li>
+            <li>Water stress + tank violations + waste combined are under <strong>6%</strong> of DQN's penalty.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Exact weights: 600&middot;30&middot;wstress + 250&middot;30&middot;nstress + 150&middot;viol</span><span>Slide 9 / 12</span></div>
+  </section>
+
+  <!-- Slide 10 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Why N-Stress Occurs: POMDP Lag &amp; Pivot Canopy</h2><span class="tag">Mechanism</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="card">
+          <strong>1. 5-Day Satellite POMDP Bottleneck</strong>
+          <ul>
+            <li><code>ci_obs</code> refreshes only every <strong>120 hours</strong> (never in <code>satout</code>).</li>
+            <li>A memoryless MLP sees identical stale <code>ci_obs</code> before and after applying nitrogen, breaking Markov credit assignment.</li>
+            <li><strong>Proof in <code>satout</code>:</strong> Baselines also suffer N-stress (<code>2.09&ndash;2.17</code>) while spending <code>5,925&ndash;8,049 EGP</code> &rarr; <strong><code>dqn_double</code> beats <code>threshold</code></strong> (<code>&minus;24,197.5</code> vs <code>&minus;24,356.0</code>, cost <code>728 EGP</code>)!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <strong>2. GeoJSON Initial Canopy Effect</strong>
+          <ul>
+            <li><code>Pivot_08</code> (100% bare soil): slow N uptake &rarr; DQN <code>&minus;13.6k..&minus;15.2k</code>.</li>
+            <li><code>Pivot_10</code> (74% sparse): DQN <code>&minus;23.1k..&minus;24.1k</code>.</li>
+            <li><code>Pivot_19</code> (42% Class 3 + 3% Class 4): fast N uptake (<code>0.03&middot;canopy&middot;sf</code>) &rarr; DQN <code>nstress = 3.44&ndash;4.32</code> (<code>&minus;34.6k..&minus;39.8k</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid &bull; Scenario &amp; Spatial Analysis</span><span>Slide 10 / 12</span></div>
+  </section>
+
+  <!-- Slide 11 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Statistical Verdict &amp; Pre-Registered Criterion 1</h2><span class="tag">Inference</span></div>
+    <div class="slide-body">
+      <div class="cols-60-40">
+        <div><svg id="sl-ci" viewBox="0 0 520 300" width="100%"></svg></div>
+        <div>
+          <div class="card green" style="margin-bottom:12px;">
+            <strong>vs <code>fixed</code> (&minus;129,257):</strong><br>
+            All 5 DQN variants win by <strong>+103,182 to +104,957</strong> (95% bootstrap CI strictly &gt; 0).
+          </div>
+          <div class="card warn">
+            <strong>Criterion 1 (&ge;4/6 scenarios &gt; both <code>fixed</code> &amp; <code>threshold</code>):</strong><br>
+            &bull; <code>dqn_double</code>: <strong>1/6</strong> (<code>satout</code>) &rarr; <strong>FAIL</strong><br>
+            &bull; Other 4 DQN variants: <strong>0/6</strong> &rarr; <strong>FAIL</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>5,000-sample paired bootstrap over 180 validation episodes</span><span>Slide 11 / 12</span></div>
+  </section>
+
+  <!-- Slide 12 -->
+  <section class="slide">
+    <div class="slide-head"><h2>Limitations, Future Work &amp; Next Steps</h2><span class="tag">Conclusion</span></div>
+    <div class="slide-body">
+      <div class="cols">
+        <div class="card">
+          <strong>Closing the N-Stress Gap (Future Work)</strong>
+          <ul>
+            <li><strong>Recurrent DQN (DRQN / GRU):</strong> Retain memory of fertigation doses across the 120-hour satellite blackout.</li>
+            <li><strong>State Augmentation:</strong> Track estimated soil nitrogen decay / hours since last fertigation (analogous to <code>theta</code>).</li>
+            <li><strong>Limitations:</strong> Wheat (<code>Kc_max=1.15</code>), sandy soil (<code>TAW=60 mm</code>), single Nov 2026 GeoJSON snapshot; simulation results only.</li>
+          </ul>
+        </div>
+        <div class="card blue">
+          <strong>Immediate Team Integration</strong>
+          <ul>
+            <li>Merge finalized 5-seed <strong>Q-learning</strong> (Hagar) &amp; <strong>REINFORCE</strong> (Yousef) validation JSONLs into <code>scripts/report_stats_and_plots.py</code>.</li>
+            <li>Checkpoint freeze is <strong>Wed 9/12</strong>; execute the single <code>--split test --final</code> evaluation (<code>Pivot_06, 09, 21</code>, seeds <code>1000&ndash;1019</code>) on <strong>Thu 10/12</strong> via <code>bash scripts/run_dqn_test.sh</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>AgriGrid RL Term Project &bull; Thank You</span><span>Slide 12 / 12</span></div>
+  </section>
+</div>
+
+<div class="controls">
+  <button onclick="go(-1)">&larr; Prev</button>
+  <span id="counter">1 / 12</span>
+  <button onclick="go(1)">Next &rarr;</button>
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<script>
+let cur = 0;
+const slides = Array.from(document.querySelectorAll(".slide"));
+function show(idx) {
+  cur = (idx + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+  document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+}
+function go(d) { show(cur + d); }
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") go(1);
+  if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
+});
+
+(function() {
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    const e = document.createElementNS(ns, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // Slide 7 Ablation SVG
+  const sA = document.getElementById("sl-ablation");
+  const abl = [["dueling",-24300,1740],["dqn",-24455,834],["double",-24878,1387],["all",-25935,514],["per",-26074,1239]];
+  const ax0=65, ax1=495, ay0=25, ay1=260, aymin=-30000;
+  const aY = v => ay0 + (0 - v)/(0 - aymin)*(ay1 - ay0);
+  [0,-5000,-10000,-15000,-20000,-25000,-30000].forEach(v=>{
+    sA.appendChild(el("line",{x1:ax0,x2:ax1,y1:aY(v),y2:aY(v),stroke:"#e2e8f0"}));
+    sA.appendChild(el("text",{x:ax0-6,y:aY(v)+4,"text-anchor":"end","font-size":"12",fill:"#475569"},(v/1000)+"k"));
+  });
+  abl.forEach(([n,m,sd],i)=>{
+    const bx = ax0 + 22 + i*84, bw = 48, bh = aY(m) - ay0, cx = bx + bw/2;
+    sA.appendChild(el("rect",{x:bx,y:ay0,width:bw,height:bh,fill:"#1d4ed8",opacity:"0.86"}));
+    sA.appendChild(el("line",{x1:cx,x2:cx,y1:aY(m+sd),y2:aY(m-sd),stroke:"#0f172a","stroke-width":"2"}));
+    sA.appendChild(el("line",{x1:cx-6,x2:cx+6,y1:aY(m+sd),y2:aY(m+sd),stroke:"#0f172a","stroke-width":"2"}));
+    sA.appendChild(el("line",{x1:cx-6,x2:cx+6,y1:aY(m-sd),y2:aY(m-sd),stroke:"#0f172a","stroke-width":"2"}));
+    sA.appendChild(el("text",{x:cx,y:aY(m-sd)+16,"text-anchor":"middle","font-size":"11.5","font-weight":"bold",fill:"#0f172a"},(m/1000).toFixed(1)+"k"));
+    sA.appendChild(el("text",{x:cx,y:ay1+20,"text-anchor":"middle","font-size":"12.5",fill:"#1e293b"},n));
+  });
+  [["smart",-13998,"#15803d","6,4"],["threshold",-18225,"#c2410c","3,3"]].forEach(([lbl,v,col,da])=>{
+    sA.appendChild(el("line",{x1:ax0,x2:ax1,y1:aY(v),y2:aY(v),stroke:col,"stroke-width":"2","stroke-dasharray":da}));
+    sA.appendChild(el("text",{x:ax1-4,y:aY(v)-5,"text-anchor":"end","font-size":"12",fill:col,"font-weight":"bold"},lbl+" ("+(v/1000).toFixed(1)+"k)"));
+  });
+
+  // Slide 9 Decomposition SVG
+  const sD = document.getElementById("sl-decomp");
+  const dec = [["smart",7343,6655,0],["threshold",10839,7386,0],["dqn_dueling",3081,20222,997],["dqn_dqn",2259,21663,533],["dqn_double",1894,21758,1225],["dqn_all",2430,21911,1594],["dqn_per",1843,22843,1388]];
+  const dx0=102, dx1=520, dy0=20, dy1=250, dmax=28000;
+  const dX = v => dx0 + v/dmax*(dx1-dx0);
+  [0,10000,20000].forEach(v=>{
+    sD.appendChild(el("line",{x1:dX(v),x2:dX(v),y1:dy0,y2:dy1,stroke:"#e2e8f0"}));
+    sD.appendChild(el("text",{x:dX(v),y:dy1+16,"text-anchor":"middle","font-size":"12",fill:"#475569"},(v/1000)+"k"));
+  });
+  dec.forEach(([n,cost,ns,oth],i)=>{
+    const y = dy0 + 8 + i*33, h = 22;
+    sD.appendChild(el("text",{x:dx0-8,y:y+15,"text-anchor":"end","font-size":"12.5",fill:"#1e293b"},n));
+    sD.appendChild(el("rect",{x:dX(0),y:y,width:dX(cost)-dX(0),height:h,fill:"#1d4ed8"}));
+    sD.appendChild(el("rect",{x:dX(cost),y:y,width:dX(ns)-dX(0),height:h,fill:"#ea580c"}));
+    if(oth>0) sD.appendChild(el("rect",{x:dX(cost+ns),y:y,width:dX(oth)-dX(0),height:h,fill:"#7c3aed"}));
+  });
+  [["Operating Cost","#1d4ed8",102],["N-Stress Penalty","#ea580c",245],["W-Stress / Viol","#7c3aed",400]].forEach(([l,c,lx])=>{
+    sD.appendChild(el("rect",{x:lx,y:284,width:14,height:14,fill:c}));
+    sD.appendChild(el("text",{x:lx+19,y:295,"font-size":"12.5",fill:"#1e293b"},l));
+  });
+
+  // Slide 11 CI SVG
+  const sC = document.getElementById("sl-ci");
+  const cis = [["threshold",-4227,-4582,-3873],["dqn_dueling",-10302,-11523,-9027],["dqn_dqn",-10457,-11831,-9054],["dqn_double",-10880,-12450,-9281],["dqn_all",-11937,-13651,-10203],["dqn_per",-12076,-13826,-10349]];
+  const cx0=108, cx1=495, cy0=22, cy1=245, cmin=-16000, cmax=1500;
+  const cX = v => cx0 + (v - cmin)/(cmax - cmin)*(cx1 - cx0);
+  [-15000,-12000,-9000,-6000,-3000,0].forEach(v=>{
+    sC.appendChild(el("line",{x1:cX(v),x2:cX(v),y1:cy0,y2:cy1,stroke:v===0?"#0f172a":"#e2e8f0","stroke-dasharray":v===0?"5,4":"none","stroke-width":v===0?"1.8":"1"}));
+    sC.appendChild(el("text",{x:cX(v),y:cy1+18,"text-anchor":"middle","font-size":"12",fill:"#475569"},v===0?"0 (smart)":(v/1000)+"k"));
+  });
+  cis.forEach(([n,m,lo,hi],i)=>{
+    const y = cy0 + 22 + i*35;
+    sC.appendChild(el("text",{x:cx0-10,y:y+5,"text-anchor":"end","font-size":"12.5",fill:"#1e293b"},n));
+    sC.appendChild(el("line",{x1:cX(lo),x2:cX(hi),y1:y,y2:y,stroke:"#475569","stroke-width":"2.4"}));
+    sC.appendChild(el("line",{x1:cX(lo),x2:cX(lo),y1:y-6,y2:y+6,stroke:"#475569","stroke-width":"2"}));
+    sC.appendChild(el("line",{x1:cX(hi),x2:cX(hi),y1:y-6,y2:y+6,stroke:"#475569","stroke-width":"2"}));
+    sC.appendChild(el("circle",{cx:cX(m),cy:y,r:"5.5",fill:"#b91c1c"}));
+  });
+})();
+</script>
+</body>
+</html>

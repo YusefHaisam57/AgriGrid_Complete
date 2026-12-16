@@ -1,0 +1,32 @@
+{
+  "freeze_date_target": "2026-12-09",
+  "selected_date": "2026-12-06",
+  "selection_basis": "Validation split only (Pivot_08, Pivot_10, Pivot_19; weather_seeds 700..709; 180 episodes/seed)",
+  "representative_variant": "dqn_dueling",
+  "representative_rationale": "Highest point-estimate mean validation reward (-24,300.1 +/- 1,740.0), lowest NStress (2.70), highest yield_index (44.94), and best single-seed checkpoint (dqn_dueling_s3_best.pt at -21,552.3). Note per Criterion 3: statistically indistinguishable from dqn_dqn (-24,455.4 +/- 833.8; paired diff +155.3, 95% CI [-319.8, +635.0]) and dqn_double (+577.6, 95% CI [-58.4, +1,272.7]).",
+  "test_schedule": "Test split untouched; freeze Wed 2026-12-09, single test run Thu 2026-12-10 via scripts/run_dqn_test.sh",
+  "low_variance_alternative": "dqn_all (-25,934.8 +/- 514.4 SD across 5 seeds)",
+  "representative_checkpoints": [
+    "results/dqn/dqn_dueling_s0_best.pt",
+    "results/dqn/dqn_dueling_s1_best.pt",
+    "results/dqn/dqn_dueling_s2_best.pt",
+    "results/dqn/dqn_dueling_s3_best.pt",
+    "results/dqn/dqn_dueling_s4_best.pt"
+  ],
+  "ablation_variants": ["dqn_dqn", "dqn_double", "dqn_dueling", "dqn_per", "dqn_all"],
+  "seeds": [0, 1, 2, 3, 4],
+  "hyperparameters": {
+    "episodes": 5000,
+    "gamma": 0.99,
+    "lr": 0.0003,
+    "batch": 64,
+    "buffer": 100000,
+    "target_every": 500,
+    "update_every": 4,
+    "warmup": 5000,
+    "eps_end": 0.005,
+    "eps_frac": 0.6,
+    "per_alpha": 0.6,
+    "beta0": 0.4
+  }
+}

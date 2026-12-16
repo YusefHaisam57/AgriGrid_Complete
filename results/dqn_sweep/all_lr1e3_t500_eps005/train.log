@@ -1,0 +1,4 @@
+[dqn_all_s0] ep   250 eps 0.59 train(50)     -97370 val    -272594 best    -272594  476s
+[dqn_all_s0] ep   500 eps 0.17 train(50)     -24484 val     -50759 best     -50759  1050s
+[dqn_all_s0] ep   750 eps 0.01 train(50)     -29538 val     -29111 best     -29111  1594s
+[dqn_all_s0] ep  1000 eps 0.01 train(50)     -30230 val     -35715 best     -29111  2163s
